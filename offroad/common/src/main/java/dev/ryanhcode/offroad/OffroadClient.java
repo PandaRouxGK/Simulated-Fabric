@@ -10,6 +10,6 @@ public class OffroadClient {
 		PonderIndex.addPlugin(new OffroadPonderPlugin());
 
 		OffroadPartialModels.init();
-		NativeOffroadRenderers.register();
+		NativeOffroadRenderers.init();
 	}
 }

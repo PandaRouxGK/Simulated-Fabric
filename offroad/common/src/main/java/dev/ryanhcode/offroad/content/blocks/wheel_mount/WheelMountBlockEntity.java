@@ -179,7 +179,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
         }
 
         final double distance = (suspensionRestDistance / 6.0) + this.extension;
-        final double springLength = Mth.clamp(distance - radius, 0.0, suspensionRestDistance);
+        final double springLength = Math.clamp(distance - radius, 0.0, suspensionRestDistance);
 
         final Vector3d velocity = Sable.HELPER.getVelocity(this.level, JOMLConversion.toJOML(localPos));
         final Vector3d localVelocity = pose.transformNormalInverse(velocity);
@@ -326,7 +326,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
             this.touchingFriction = fudgeFriction(PhysicsBlockPropertyHelper.getFriction(this.level.getBlockState(extensionToTerrain.minInteractingBlock())));
         }
 
-        return Mth.clamp(unclampedExtension, -0.45, MAX_ALLOWED_EXTENSION);
+        return Math.clamp(unclampedExtension, -0.45, MAX_ALLOWED_EXTENSION);
     }
 
     @Override

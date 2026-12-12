@@ -14,7 +14,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -39,7 +39,7 @@ public final class OffroadBlocks {
 
     private static BlockBehaviour.Properties softMetal() {
         return BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_BLOCK).mapColor(MapColor.COLOR_GRAY)
-                .sound(SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops().noOcclusion();
+                .sound(BlockSoundSets.NETHERITE_BLOCK).requiresCorrectToolForDrops().noOcclusion();
     }
 
     private static <B extends Block> B withItem(String name, Function<BlockBehaviour.Properties, B> factory,

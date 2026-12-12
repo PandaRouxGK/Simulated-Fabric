@@ -160,8 +160,10 @@ public class MultiMiningClientHandler {
             final double chance = 1 - (0.4 / (Math.sqrt(Math.pow(blocksBeingBroken, 2))));
             if (soundCount < 64 && level.getRandom().nextFloat() > chance) {
                 soundCount++;
-                clientLevel.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, state.getSoundType()
-                        .getHitSound(), SoundSource.BLOCKS, .4f, 0.1f, false);
+                // 26.4 resolves block sounds through the data-driven BlockSoundSet of the state.
+                state.getSounds(clientLevel).hitSound().ifPresent(hit ->
+                        clientLevel.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                                hit.value(), SoundSource.BLOCKS, .4f, 0.1f, false));
             }
 
             return MultiminingDataTickResult.CONTINUE;
