@@ -1,17 +1,14 @@
 package dev.simulated_team.simulated.content.end_sea;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import foundry.veil.api.client.render.gpu.GpuFramebuffer;
-import foundry.veil.api.client.render.vertex.VertexArray;
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.simulated_team.simulated.fabric.client.render.NativeEndSeaLayers;
+import dev.simulated_team.simulated.fabric.registry.NativeVertexSnapshot;
 import foundry.veil.api.event.VeilRenderLevelStageEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 
-/** Original 48-layer End Sea effect, rendered after native vanilla passes close. */
+/** Original 48-layer End Sea effect, submitted as level geometry inside the 26.4 world pass. */
 public final class EndSeaRenderer {
     private static final int LAYER_COUNT=48;
     private static final Vec3[] LAYER_COLORS = new Vec3[]{
@@ -34,71 +31,45 @@ public final class EndSeaRenderer {
     };
 
     public static void tick() {}
-    private static net.minecraft.client.renderer.state.level.CameraRenderState pendingCamera;
+
     public static void render(VeilRenderLevelStageEvent.Stage stage,VeilRenderLevelStageEvent.Context context) {
-        // 26.4 keeps a render pass open at END_MAIN; the layers run once the level passes close.
-        if(stage!=VeilRenderLevelStageEvent.Stage.END_MAIN)return;
-        pendingCamera=context.camera();
-    }
-    public static void renderPending(){
-        var camera=pendingCamera;pendingCamera=null;
-        if(camera==null||!EndSeaShadowRenderer.isEnabled())return;
+        // COLLECT_SUBMITS is inside the world pass, so the layers ride the level's own draw list.
+        if(stage!=VeilRenderLevelStageEvent.Stage.COLLECT_SUBMITS)return;
+        if(!EndSeaShadowRenderer.isEnabled())return;
         var minecraft=Minecraft.getInstance();
         var physics=minecraft.level==null?null:EndSeaPhysicsData.of(minecraft.level);
         var shadowBuffer=EndSeaShadowRenderer.getShadowsFramebuffer();
         if(physics==null||minecraft.player==null||shadowBuffer==null)return;
-        var device=RenderSystem.getDevice();
-        try(var target=foundry.veil.api.client.render.VeilRenderSystem.getMainFramebuffer();
-            var mesh=VertexArray.create(device,"End Sea layers");
-            var memory=new ByteBufferBuilder(4*LAYER_COUNT*DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP.getVertexSize())) {
-        var builder=new BufferBuilder(memory,PrimitiveTopology.QUADS,DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP);
-        final var renderOrigin = EndSeaShadowRenderer.getLastRenderOrigin();
-
-        final PoseStack poseStack = new PoseStack();
-        poseStack.translate(renderOrigin.x() - camera.pos.x, 0.0, renderOrigin.z() - camera.pos.z);
-        poseStack.scale(EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS, 1.0f, EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS);
-        poseStack.translate(0.0, physics.startY() - camera.pos.y, 0.0);
-
+        var camera=context.camera();
+        var renderOrigin=EndSeaShadowRenderer.getLastRenderOrigin();
+        final float radius=EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS;
+        final float offsetX=(float)(renderOrigin.x()-camera.pos.x);
+        final float offsetZ=(float)(renderOrigin.z()-camera.pos.z);
+        final float originY=(float)(physics.startY()-camera.pos.y);
         final float renderTime=minecraft.player.tickCount+camera.cameraEntityPartialTicks;
+        final var vertices=new NativeVertexSnapshot.Capture();
+        final var pose=new PoseStack().last();
         for (int i = 0; i < LAYER_COUNT; i++) {
             final Vec3 layer = LAYER_COLORS[i % LAYER_COLORS.length].normalize();
-            final float yCoord = -i / 2f;
-            final float uvScale = EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS * 2.0f / 25.0f;
-            final float uvShift = (float) Mth.frac(renderTime / 2000.0) + (float) (renderOrigin.z() / EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS * uvScale / 2f);
-            final float parallelUVShift = (float) ((float) (layer.x + layer.y) + (renderOrigin.x() / EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS * uvScale / 2f));
-            final float alpha = 1.0f;
+            final float yCoord = originY - i / 2f;
+            final float uvScale = radius * 2.0f / 25.0f;
+            final float uvShift = (float) Mth.frac(renderTime / 2000.0) + (float) (renderOrigin.z() / radius * uvScale / 2f);
+            final float parallelUVShift = (float) ((float) (layer.x + layer.y) + (renderOrigin.x() / radius * uvScale / 2f));
+            final int color = 0xff000000
+                    | (channel(layer.x) << 16) | (channel(layer.y) << 8) | channel(layer.z);
 
-            final Matrix4f pose = poseStack.last().pose();
-
-            builder.addVertex(pose, -1.0f, yCoord, -1.0f)
-                    .setColor((float) layer.x, (float) layer.y, (float) layer.z, alpha)
-                    .setUv(0.0f + parallelUVShift, 0.0f + uvShift)
-                    .setUv2(0, 0);
-
-            builder.addVertex(pose, 1.0f, yCoord, -1.0f)
-                    .setColor((float) layer.x, (float) layer.y, (float) layer.z, alpha)
-                    .setUv(uvScale + parallelUVShift, 0.0f + uvShift)
-                    .setUv2(1, 0);
-
-            builder.addVertex(pose, 1.0f, yCoord, 1.0f)
-                    .setColor((float) layer.x, (float) layer.y, (float) layer.z, alpha)
-                    .setUv(uvScale + parallelUVShift, uvScale + uvShift)
-                    .setUv2(1, 1);
-
-            builder.addVertex(pose, -1.0f, yCoord, 1.0f)
-                    .setColor((float) layer.x, (float) layer.y, (float) layer.z, alpha)
-                    .setUv(0.0f + parallelUVShift, uvScale + uvShift)
-                    .setUv2(0, 1);
+            vertices.addVertex(pose, offsetX - radius, yCoord, offsetZ - radius)
+                    .setColor(color).setUv(0.0f + parallelUVShift, 0.0f + uvShift).setUv2(0, 0);
+            vertices.addVertex(pose, offsetX + radius, yCoord, offsetZ - radius)
+                    .setColor(color).setUv(uvScale + parallelUVShift, 0.0f + uvShift).setUv2(1, 0);
+            vertices.addVertex(pose, offsetX + radius, yCoord, offsetZ + radius)
+                    .setColor(color).setUv(uvScale + parallelUVShift, uvScale + uvShift).setUv2(1, 1);
+            vertices.addVertex(pose, offsetX - radius, yCoord, offsetZ + radius)
+                    .setColor(color).setUv(0.0f + parallelUVShift, uvScale + uvShift).setUv2(0, 1);
         }
-
-        var encoder=RenderSystem.getDevice().createCommandEncoder();
-        mesh.upload(encoder,builder.buildOrThrow(),DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,VertexArray.DrawUsage.STATIC);encoder.submit();
-        try(var draw=mesh.retain()) {
-            EndSeaShadowRenderer.nativePass().layers(target,shadowBuffer,camera.projectionMatrix,camera.viewRotationMatrix,
-                    (float)camera.pos.y,(float)physics.startY(),EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS,draw);
-        }
-        }
-        EndSeaShadowRenderer.renderVoidAnchors(camera);
+        context.submitNodeCollector().submitCustomGeometry(new PoseStack(),NativeEndSeaLayers.type(),vertices.finish());
     }
+
+    private static int channel(double value){return (int)(value*255.0<0?0:Math.min(value*255.0,255.0));}
     private EndSeaRenderer(){}
 }

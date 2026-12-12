@@ -14,8 +14,7 @@
     "NativeEndSeaFrameMixin",
     "NativeBlockEntityRendererBootstrapMixin",
     "NativeEntityRendererBootstrapMixin",
-    "NativeMenuScreenBootstrapMixin",
-    "NativeEndSeaTailMixin"
+    "NativeMenuScreenBootstrapMixin"
   ],
   "injectors": {
     "defaultRequire": 1

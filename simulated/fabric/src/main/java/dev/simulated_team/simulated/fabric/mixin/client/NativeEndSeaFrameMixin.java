@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.fabric.mixin.client;
 
+import dev.simulated_team.simulated.content.end_sea.EndSeaShadowRenderer;
 import dev.simulated_team.simulated.fabric.client.NativeEndSeaShaders;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
@@ -11,5 +12,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public final class NativeEndSeaFrameMixin {
     @Shadow @Final private LevelRenderState levelRenderState;
     @Inject(method="render",at=@At("HEAD"))
-    private void simulated$prepareEndSeaWorld(CallbackInfo callback){NativeEndSeaShaders.prepareWorld(levelRenderState);}
+    private void simulated$prepareEndSeaWorld(CallbackInfo callback){
+        NativeEndSeaShaders.prepareWorld(levelRenderState);
+        dev.simulated_team.simulated.fabric.client.render.NativeEndSeaLayers.register();
+        dev.simulated_team.simulated.fabric.client.render.NativeEndSeaLayers.prepare(levelRenderState);
+        // The level pass opens after this point, so the shadow map's fences are still allowed.
+        EndSeaShadowRenderer.renderShadowMap(levelRenderState);
+    }
 }

@@ -43,7 +43,7 @@ public class SimulatedClient {
         PonderIndex.addPlugin(new SimPonderPlugin());
 
         EndSeaShadowRenderer.register();
-        VeilEventPlatform.INSTANCE.onVeilRenderLevelStage(EndSeaShadowRenderer::renderShadowMap);
+        VeilEventPlatform.INSTANCE.onVeilRenderLevelStage(dev.simulated_team.simulated.content.end_sea.EndSeaRenderer::render);
         VeilEventPlatform.INSTANCE.onVeilRenderLevelStage(dev.simulated_team.simulated.content.end_sea.EndSeaRenderer::render);
 
         dev.simulated_team.simulated.fabric.client.NativeEndSeaShaders.register();

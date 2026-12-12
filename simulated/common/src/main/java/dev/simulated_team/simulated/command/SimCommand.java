@@ -47,14 +47,20 @@ public class SimCommand {
                 .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Commands.argument("from", BlockPosArgument.blockPos())
                         .then(Commands.argument("to", BlockPosArgument.blockPos())
-                                .executes(SimCommand::glueArea))));
+                                .executes(ctx -> glue(ctx, "from", "to"))))
+                // Readable alias; the six-number form above stays unchanged.
+                .then(Commands.literal("from")
+                        .then(Commands.argument("pos1", BlockPosArgument.blockPos())
+                                .then(Commands.literal("to")
+                                        .then(Commands.argument("pos2", BlockPosArgument.blockPos())
+                                                .executes(ctx -> glue(ctx, "pos1", "pos2")))))));
 
         dispatcher.register(cmd);
     }
 
-    private static int glueArea(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        BlockPos from = BlockPosArgument.getLoadedBlockPos(ctx, "from");
-        BlockPos to = BlockPosArgument.getLoadedBlockPos(ctx, "to");
+    private static int glue(CommandContext<CommandSourceStack> ctx, String first, String second) throws CommandSyntaxException {
+        BlockPos from = BlockPosArgument.getLoadedBlockPos(ctx, first);
+        BlockPos to = BlockPosArgument.getLoadedBlockPos(ctx, second);
 
         ServerLevel world = ctx.getSource()
                 .getLevel();
