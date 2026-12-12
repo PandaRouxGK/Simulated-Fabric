@@ -38,7 +38,7 @@ tasks.register('auditPort', Exec) {
 
 tasks.register('verifyPortPrerequisites', Exec) {
     group = 'verification'
-    description = 'Reject missing or incompatible genuine Fabric 26.3 dependency artifacts before compilation.'
+    description = 'Reject missing or incompatible genuine Fabric 26.4 dependency artifacts before compilation.'
     commandLine(portingCommand('verify-deps'))
 }
 
@@ -76,7 +76,7 @@ tasks.named('assemble') {
 tasks.register('bundleJar', Jar) {
     group = 'build'
     description = 'Package the three Fabric components in one installable Aeronautics bundle.'
-    archiveBaseName = 'aeronautics-bundle-fabric-26.3'
+    archiveBaseName = 'aeronautics-bundle-fabric-26.4'
     archiveVersion = rootProject.version.toString()
     destinationDirectory = layout.buildDirectory.dir('libs')
     duplicatesStrategy = DuplicatesStrategy.FAIL
@@ -92,4 +92,15 @@ tasks.register('bundleJar', Jar) {
 }
 tasks.named('check') {
     dependsOn(':simulated:fabric:check', ':aeronautics:fabric:check', ':offroad:fabric:check')
+}
+
+apply plugin: 'maven-publish'
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = 'dev.simulated_team.simulated.bundle'
+            artifactId = 'aeronautics-bundle-fabric-26.4'
+            artifact tasks.named('bundleJar')
+        }
+    }
 }

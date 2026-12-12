@@ -34,6 +34,7 @@ java {
 tasks.withType(JavaCompile).configureEach {
     options.release = 25
     options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xmaxerrs', '20000'])
     dependsOn(rootProject.tasks.named('verifyPortPrerequisites'))
     dependsOn(rootProject.tasks.named('resolveOptionalCompileApis'))
     dependsOn(rootProject.tasks.named('prepareFabricCompileApis'))
@@ -94,3 +95,16 @@ tasks.named('jar', Jar) { from(rootProject.file('LICENSE.md')) }
 tasks.named('sourcesJar', Jar) { from(rootProject.file('LICENSE.md')) }
 // A check without tests still validates the complete source set.
 tasks.named('check') { dependsOn(tasks.named('compileJava')) }
+
+// Local port artefacts keep the Simulated group and the -port.1+mc26.4 version so sibling
+// 26.4 projects can resolve them from mavenLocal like Create, Sable and Veil.
+apply plugin: 'maven-publish'
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = project.group.toString()
+            artifactId = base.archivesName.get()
+            from components.java
+        }
+    }
+}

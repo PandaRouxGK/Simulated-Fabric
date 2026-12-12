@@ -5,6 +5,6 @@ pluginManagement {
     }
 }
 
-rootProject.name = "aeronautics-bundle-fabric-26.3"
+rootProject.name = "aeronautics-bundle-fabric-26.4"
 
 include("simulated:fabric", "aeronautics:fabric", "offroad:fabric")

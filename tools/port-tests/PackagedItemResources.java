@@ -253,7 +253,9 @@ public final class PackagedItemResources {
         private final String locale;
         private ItemScreen(String locale) { super(Component.literal("Simulated")); this.locale = locale; }
         @Override public boolean isPauseScreen() { return false; }
-        @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
+        @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+        final float partial = graphics.partialTicks();
             graphics.fill(0, 0, width, height, 0xff18232f);
             graphics.centeredText(font, "Simulated · " + locale, width / 2, 24, 0xfff3eee1);
             for (int i = 0; i < TOOLS.size(); i++) {
