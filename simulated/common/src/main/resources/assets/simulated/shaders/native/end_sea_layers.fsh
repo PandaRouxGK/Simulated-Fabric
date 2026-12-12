@@ -18,12 +18,13 @@ layout(location = 3) in float planeY;
 layout(location = 0) out vec4 fragColor;
 
 void main() {
+    vec4 shadow = texture(Sampler2, shadowTexCoord);
     vec4 color = texture(Sampler0, texCoord);
-    float depth = (1.0 - texture(Sampler1, shadowTexCoord).r);
-    float shadowStrength = texture(Sampler2, shadowTexCoord).a;
-    float fragY = (StartY - ShadowVolumeSize) + (depth) * (ShadowVolumeSize - 0.5) + 0.5;
+    float depth = shadow.r;
+    float shadowStrength = shadow.a;
+    float fragY = (StartY - ShadowVolumeSize) + depth * (ShadowVolumeSize - 0.5) + 0.5;
 
-    if (depth < 1.0) {
+    if (depth > 0.0) {
         vec4 col = (vertexColor * color + vertexColor * 0.025);
 
         if (fragY < planeY) {

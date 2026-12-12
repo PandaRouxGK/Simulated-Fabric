@@ -32,6 +32,10 @@ public final class Offroad {
 
     private static void listenCommonEvents() {
         SableEventPlatform.INSTANCE.onPhysicsTick(OffroadCommonEvents::physicsTick);
+        // Wheels are recognised by their TIRE component, so the item defaults must be registered.
+        net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.MODIFY.register(
+                context -> OffroadCommonEvents.modifyDefaultComponents(
+                        (item, modify) -> context.modify(item.asItem(), modify)));
     }
 
     public static Identifier path(String path) { return Identifier.fromNamespaceAndPath(MOD_ID, path); }

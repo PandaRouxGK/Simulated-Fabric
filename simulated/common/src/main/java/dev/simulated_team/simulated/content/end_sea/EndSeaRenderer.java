@@ -61,14 +61,17 @@ public final class EndSeaRenderer {
             vertices.addVertex(pose, offsetX - radius, yCoord, offsetZ - radius)
                     .setColor(color).setUv(0.0f + parallelUVShift, 0.0f + uvShift).setUv2(0, 0);
             vertices.addVertex(pose, offsetX + radius, yCoord, offsetZ - radius)
-                    .setColor(color).setUv(uvScale + parallelUVShift, 0.0f + uvShift).setUv2(1, 0);
+                    .setColor(color).setUv(uvScale + parallelUVShift, 0.0f + uvShift).setUv2(LIGHTMAP_ONE, 0);
             vertices.addVertex(pose, offsetX + radius, yCoord, offsetZ + radius)
-                    .setColor(color).setUv(uvScale + parallelUVShift, uvScale + uvShift).setUv2(1, 1);
+                    .setColor(color).setUv(uvScale + parallelUVShift, uvScale + uvShift).setUv2(LIGHTMAP_ONE, LIGHTMAP_ONE);
             vertices.addVertex(pose, offsetX - radius, yCoord, offsetZ + radius)
-                    .setColor(color).setUv(0.0f + parallelUVShift, uvScale + uvShift).setUv2(0, 1);
+                    .setColor(color).setUv(0.0f + parallelUVShift, uvScale + uvShift).setUv2(0, LIGHTMAP_ONE);
         }
         context.submitNodeCollector().submitCustomGeometry(new PoseStack(),NativeEndSeaLayers.type(),vertices.finish());
     }
+
+    /** UV2 is a lightmap attribute: 16-bit integers, so the shadow UV is stored scaled. */
+    private static final int LIGHTMAP_ONE = 65535;
 
     private static int channel(double value){return (int)(value*255.0<0?0:Math.min(value*255.0,255.0));}
     private EndSeaRenderer(){}

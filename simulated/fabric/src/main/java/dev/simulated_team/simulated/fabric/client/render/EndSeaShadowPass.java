@@ -32,7 +32,8 @@ public final class EndSeaShadowPass implements AutoCloseable {
                 .withLocation(Identifier.fromNamespaceAndPath("simulated", "pipeline/end_sea_shadow"))
                 .withVertexShader(shader).withFragmentShader(shader)
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR).withPrimitiveTopology(PrimitiveTopology.QUADS)
-                .withCull(false).withDepthStencilState(DepthStencilState.DEFAULT)
+                // Reversed depth: the clear is 0 (far), so nearer fragments must pass with GREATER.
+                .withCull(false).withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
                 .withBindGroupLayout(BindGroupLayout.builder().withUniform(TRANSFORMS, UniformType.UNIFORM_BUFFER)
                         .withUniform("Sampler0", UniformType.COMBINED_IMAGE_SAMPLER).build())
                 .withColorTargetState(new ColorTargetState(java.util.Optional.empty(), ColorTargetState.WRITE_ALL)).build();

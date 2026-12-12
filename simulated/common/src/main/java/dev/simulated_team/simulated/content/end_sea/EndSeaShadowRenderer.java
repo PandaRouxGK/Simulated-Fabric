@@ -65,14 +65,14 @@ public final class EndSeaShadowRenderer {
             shadowSources=new GpuShaderSource(Minecraft.getInstance().getResourceManager());
             shadowPass=new EndSeaShadowPass(device,shadowSources);
         }
-        // The volume top sits on the sea surface and the slab hangs below it, matching the shader's depth mapping.
-        SHADOW_CAMERA_POSITION.set(Math.floor(camera.pos.x),physics.startY(),Math.floor(camera.pos.z));
+        // 26.3 convention: the eye sits at the bottom of the slab and looks up, so depth 0 is the sea surface.
+        SHADOW_CAMERA_POSITION.set(Math.floor(camera.pos.x),physics.startY()-SHADOW_VOLUME_RADIUS,Math.floor(camera.pos.z));
         var origin=SHADOW_CAMERA_POSITION;
         var offset=new Vector3f((float)(origin.x-camera.pos.x),(float)(origin.y-camera.pos.y),(float)(origin.z-camera.pos.z));
-        // JOML zero-to-one reversed depth matches the native GREATER_OR_EQUAL test of the sea shader.
+        // Near plane at the slab bottom maps to depth 1, the sea surface to 0, as the sea shader expects.
         var projection=new Matrix4f().setOrtho(-SHADOW_VOLUME_RADIUS,SHADOW_VOLUME_RADIUS,-SHADOW_VOLUME_RADIUS,SHADOW_VOLUME_RADIUS,
                 SHADOW_VOLUME_RADIUS,.5f,true);
-        var view=new Matrix4f().rotationX((float)(Math.PI/2)).translate(-offset.x,-offset.y,-offset.z);
+        var view=new Matrix4f().rotationX(-(float)(Math.PI/2)).translate(-offset.x,-offset.y,-offset.z);
         var encoder=device.createCommandEncoder();
         var owners=new ArrayList<VertexArray>();
         var meshes=new ArrayList<VertexArray.Draw>();

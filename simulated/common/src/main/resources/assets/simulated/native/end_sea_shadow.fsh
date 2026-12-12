@@ -8,5 +8,7 @@ void main() {
     vec4 sampled = texture(Sampler0, texCoord);
     float strength = sampled.a;
     if (strength < 0.05) discard;
-    fragColor = vec4(1.0, 1.0, 1.0, strength);
+    // Reversed depth: gl_FragCoord.z is 1 at the slab bottom, 0 at the sea surface.
+    float depth = 1.0 - gl_FragCoord.z;
+    fragColor = vec4(depth, 0.0, 0.0, strength);
 }

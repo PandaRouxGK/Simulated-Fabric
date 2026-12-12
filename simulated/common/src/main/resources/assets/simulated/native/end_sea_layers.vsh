@@ -19,6 +19,6 @@ void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
     vertexColor = Color;
     texCoord = UV0;
-    shadowTexCoord = vec2(UV2.x, 1.0 - UV2.y);
+    shadowTexCoord = vec2(UV2.x, 65535 - UV2.y) / 65535.0;
     planeY = Position.y + CameraY;
 }
