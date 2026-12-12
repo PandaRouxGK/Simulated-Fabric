@@ -19,7 +19,8 @@ public class AeronauticsClient {
 
         AeroClientRegistries.init();
         AeroPartialModels.init();
-        NativeAeroRenderers.register();
+        // Block entity and entity renderers join the 26.4 client registries in AeroBlockEntityRendererBootstrapMixin
+        // and AeroEntityRendererBootstrapMixin.
         NativeLevititeCTModel.register();
         AeroSituationalMusic.init();
         AeroClickInteractions.init();

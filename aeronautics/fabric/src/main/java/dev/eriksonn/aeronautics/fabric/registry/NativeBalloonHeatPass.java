@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import foundry.veil.api.client.render.gpu.GpuFramebuffer;
@@ -36,7 +37,7 @@ public final class NativeBalloonHeatPass implements AutoCloseable {
             .withVertexShader(SHADER).withFragmentShader(SHADER)
             .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL)
             .withPrimitiveTopology(PrimitiveTopology.QUADS).withCull(true)
-            .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_ALL))
+            .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL))
             // Native depth is reversed: the original (-.5,-30) moves toward the camera as (+.5,+30).
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true, .5f, 30f))
             .withBindGroupLayout(BindGroupLayout.builder().withUniform("HeatUniforms", UniformType.UNIFORM_BUFFER)

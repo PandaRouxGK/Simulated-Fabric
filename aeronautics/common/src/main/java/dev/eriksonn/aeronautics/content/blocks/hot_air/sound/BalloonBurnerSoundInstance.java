@@ -110,9 +110,9 @@ public class BalloonBurnerSoundInstance extends AbstractTickableSoundInstance {
                 final BlockEntity be = level.getBlockEntity(next);
                 float intensityScaling;
                 if (be instanceof HotAirBurnerBlockEntity hbe) {
-                    intensityScaling = Mth.clamp(hbe.getClientIntensity().getValue(), 0.0f, 1.0f);
+                    intensityScaling = Math.clamp(hbe.getClientIntensity().getValue(), 0.0f, 1.0f);
                 } else if (be instanceof final SteamVentBlockEntity sbe) {
-                    intensityScaling = Mth.clamp(sbe.getClientIntensity().getValue(), 0.0f, 1.0f);
+                    intensityScaling = Math.clamp(sbe.getClientIntensity().getValue(), 0.0f, 1.0f);
                 } else {
                     iter.remove();
                     updateMeanPos();

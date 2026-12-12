@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class LevititeFogMixin {
     @Inject(method = "setupFog", at = @At("RETURN"))
     private void aeronautics$fog(Camera camera, int distance, DeltaTracker delta, float darkness,
-                                ClientLevel level, CallbackInfoReturnable<FogData> callback) {
+                                ClientLevel level, boolean thickFog, CallbackInfoReturnable<FogData> callback) {
         LevititeFluidClient.fog(camera, level, callback.getReturnValue());
     }
 }

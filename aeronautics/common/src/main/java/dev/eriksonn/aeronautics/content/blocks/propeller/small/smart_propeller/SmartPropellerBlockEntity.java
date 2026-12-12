@@ -152,7 +152,7 @@ public class SmartPropellerBlockEntity extends BasePropellerBlockEntity {
             }
 
             // clamp
-            hingeAngle = Mth.clamp(hingeAngle, -45, 45);
+            hingeAngle = Math.clamp(hingeAngle, -45, 45);
 
             if (this.getBlockState().getValue(SmartPropellerBlock.CEILING)) {
                 hingeAngle = 180 - hingeAngle;

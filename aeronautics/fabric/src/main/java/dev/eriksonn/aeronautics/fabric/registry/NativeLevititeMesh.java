@@ -32,7 +32,9 @@ public record NativeLevititeMesh(SectionPos section, List<Vertex> vertices, bool
         @Override public void quad(BlockState state,float x,float y,float z,BakedQuad quad,QuadInstance instance) {
             if(!accepts(state))return;
             final var capture=new Capture(quad.direction().getStepX(),quad.direction().getStepY(),quad.direction().getStepZ());
-            capture.putBlockBakedQuad(x,y,z,quad,instance);
+            final var pose = new com.mojang.blaze3d.vertex.PoseStack();
+            pose.translate(x, y, z);
+            capture.putBakedQuad(pose.last(), quad, instance);
             vertices.addAll(LevititeQuadSubdivision.subdivide(capture.finish()));
         }
         @Override public NativeLevititeMesh finish(){return vertices.isEmpty()?null:new NativeLevititeMesh(section,vertices,dynamic);}

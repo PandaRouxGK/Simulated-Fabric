@@ -56,7 +56,7 @@ public class PropellerAirParticle extends SimpleAnimatedParticle {
         if (this.age++ >= this.lifetime) {
             this.remove();
         } else {
-            this.selectSprite((int) Mth.clamp((this.age / (float) this.lifetime) * 8, 0, 7));
+            this.selectSprite((int) Math.clamp((this.age / (float) this.lifetime) * 8, 0, 7));
 
             double friction = frictionScale * new Vec3(this.xd, this.yd, this.zd).length();
             friction = Math.min(friction, 0.5f);

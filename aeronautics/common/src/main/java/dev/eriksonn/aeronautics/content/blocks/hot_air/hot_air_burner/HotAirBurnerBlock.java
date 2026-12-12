@@ -156,8 +156,8 @@ public class HotAirBurnerBlock extends Block implements NativeEntityBlock<HotAir
     }
 
     public enum Variant implements StringRepresentable {
-        FIRE("fire", SoundEvents.NETHERRACK_PLACE),
-        SOUL_FIRE("soulful", SoundEvents.SOUL_SAND_PLACE);
+        FIRE("fire", com.simibubi.create.foundation.utility.BlockSoundCompat.placeSound(SoundEvents.NETHERRACK).value()),
+        SOUL_FIRE("soulful", com.simibubi.create.foundation.utility.BlockSoundCompat.placeSound(SoundEvents.SOUL_SAND).value());
 
         public final String name;
         public final SoundEvent sound;

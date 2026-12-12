@@ -1,0 +1,7 @@
+{
+  "break_sound": "aeronautics:block.envelope.break",
+  "step_sound": "minecraft:block.wool.step",
+  "place_sound": "aeronautics:block.envelope.place",
+  "hit_sound": "aeronautics:block.envelope.hit",
+  "fall_sound": "minecraft:block.wool.fall"
+}

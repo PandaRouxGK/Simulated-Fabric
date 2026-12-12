@@ -40,7 +40,7 @@ public class HotAirBurnerValueBehaviour extends ScrollValueBehaviour {
 
     private MutableComponent format(final ValueSettings valueSettings) {
         this.updateInterval();
-        int value = Mth.clamp(valueSettings.value() * this.interval, this.minSupplier.get(), this.maxSupplier.get());
+        int value = Math.clamp(valueSettings.value() * this.interval, this.minSupplier.get(), this.maxSupplier.get());
         return AeroLang.translate("unit.meter_cubed", value).component();
     }
 
@@ -67,7 +67,7 @@ public class HotAirBurnerValueBehaviour extends ScrollValueBehaviour {
 
     @Override
     public void setValue(int value) {
-        value = Mth.clamp(value, this.minSupplier.get(), this.maxSupplier.get());
+        value = Math.clamp(value, this.minSupplier.get(), this.maxSupplier.get());
         if (value == this.value)
             return;
 

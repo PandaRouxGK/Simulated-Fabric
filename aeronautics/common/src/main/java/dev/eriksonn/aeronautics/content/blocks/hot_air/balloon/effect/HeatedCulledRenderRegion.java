@@ -3,7 +3,7 @@ package dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.effect;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.eriksonn.aeronautics.fabric.registry.NativeBalloonHeatPass;
 import foundry.veil.api.client.render.vertex.VertexArray;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.Balloon;
@@ -99,7 +99,7 @@ public class HeatedCulledRenderRegion implements NativeResource {
             if (builtData != null) {
                 final VertexArray mesh = VertexArray.create();
                 try {
-                    mesh.upload(encoder, builtData, VertexArray.DrawUsage.STATIC);
+                    mesh.upload(encoder, builtData, this.getVertexFormat(), VertexArray.DrawUsage.STATIC);
                     this.buffer = mesh;
                 } catch (RuntimeException | Error failure) { mesh.close(); throw failure; }
             }

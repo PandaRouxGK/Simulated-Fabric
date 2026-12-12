@@ -1,0 +1,7 @@
+{
+  "break_sound": "aeronautics:block.levitite.break",
+  "step_sound": "minecraft:block.amethyst_block.step",
+  "place_sound": "aeronautics:block.levitite.place",
+  "hit_sound": "minecraft:block.amethyst_block.hit",
+  "fall_sound": "minecraft:block.amethyst_block.fall"
+}

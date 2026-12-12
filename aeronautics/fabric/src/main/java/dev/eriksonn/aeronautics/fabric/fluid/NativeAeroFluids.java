@@ -6,11 +6,10 @@ import dev.simulated_team.simulated.fabric.registry.NativeRegistrations;
 import net.fabricmc.fabric.api.transfer.v1.fluid.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,10 +22,10 @@ import java.util.Optional;
 
 /** Registers the original separate fluid block and bucket, outside the normal block-item catalog. */
 public final class NativeAeroFluids {
-    public static final LevititeBlendFluid.Source SOURCE = Registry.register(BuiltInRegistries.FLUID,
-            id("levitite_blend"), new LevititeBlendFluid.Source());
-    public static final LevititeBlendFluid.Flowing FLOWING = Registry.register(BuiltInRegistries.FLUID,
-            id("flowing_levitite_blend"), new LevititeBlendFluid.Flowing());
+    /** 26.4 registers one fluid; the SOURCE state property separates source from flowing. */
+    public static final LevititeBlendFluid SOURCE = Registry.register(BuiltInRegistries.FLUID,
+            id("levitite_blend"), new LevititeBlendFluid(properties()));
+    public static final LevititeBlendFluid FLOWING = SOURCE;
     public static final LiquidBlock BLOCK = NativeRegistrations.block(id("levitite_blend"),
             properties -> new LiquidBlock(SOURCE, properties) {},
             BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).strength(100).noLootTable());
@@ -36,6 +35,11 @@ public final class NativeAeroFluids {
                     level.playSound(entity, pos, AeroSoundEvents.LEVITITE_BLEND_EMPTY.event(), SoundSource.BLOCKS, 1, 1);
                 }
             }, new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET));
+    private static net.minecraft.world.level.material.Fluid.Properties properties() {
+        return net.minecraft.world.level.material.Fluid.Properties.of()
+                .bucketItem(ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, id("levitite_blend_bucket")))
+                .explosionResistance(100f);
+    }
     private static boolean registered;
 
     public static void register() {
@@ -48,18 +52,9 @@ public final class NativeAeroFluids {
             @Override public Optional<SoundEvent> getFillSound(FluidVariant fluid) { return SOURCE.getPickupSound(); }
             @Override public Optional<SoundEvent> getEmptySound(FluidVariant fluid) { return Optional.of(AeroSoundEvents.LEVITITE_BLEND_EMPTY.event()); }
         };
+        // SOURCE and FLOWING are the same 26.4 fluid instance, so it is registered once.
         FluidVariantAttributes.register(SOURCE, attributes);
-        FluidVariantAttributes.register(FLOWING, attributes);
-        DispenserBlock.registerBehavior(BUCKET, new DefaultDispenseItemBehavior() {
-            @Override protected ItemStack execute(BlockSource source, ItemStack stack) {
-                final var pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
-                if (BUCKET.emptyContents(null, source.level(), pos, null)) {
-                    BUCKET.checkExtraContent(null, source.level(), stack, pos);
-                    return consumeWithRemainder(source, stack, new ItemStack(Items.BUCKET));
-                }
-                return super.execute(source, stack);
-            }
-        });
+        // 26.4 registers bucket dispense behavior through DispensibleContainerItem, so no override is needed.
     }
     private static Identifier id(String path) { return Identifier.fromNamespaceAndPath("aeronautics", path); }
     private NativeAeroFluids() {}

@@ -31,7 +31,7 @@ public class GasDisplaySource extends NumericSingleLineDisplaySource {
                 final int totalBar = 15;
                 final int capacity = info.getCapacity();
                 final int targetBar = (int) Math.ceil(totalBar * info.getTotalTargetVolume() / capacity);
-                final int volume = Mth.clamp((int) Math.ceil(totalBar * (info.getTotalFilledVolume() + info.getTotalVolumeChange()) / capacity), 0, totalBar);
+                final int volume = Math.clamp((int) Math.ceil(totalBar * (info.getTotalFilledVolume() + info.getTotalVolumeChange()) / capacity), 0, totalBar);
 
                 return barComponent(volume, targetBar, totalBar);
             }

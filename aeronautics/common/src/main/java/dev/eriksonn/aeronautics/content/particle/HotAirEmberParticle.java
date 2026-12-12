@@ -41,7 +41,7 @@ public class HotAirEmberParticle extends SingleQuadParticle implements ParticleS
     public void tick() {
       super.tick();
         final int fadeOutTicks = 2;
-        this.alpha = 1.0f - (float) Mth.clamp(this.age - (this.lifetime - fadeOutTicks), 0, 1) / fadeOutTicks;
+        this.alpha = 1.0f - (float) Math.clamp(this.age - (this.lifetime - fadeOutTicks), 0, 1) / fadeOutTicks;
 
     }
 

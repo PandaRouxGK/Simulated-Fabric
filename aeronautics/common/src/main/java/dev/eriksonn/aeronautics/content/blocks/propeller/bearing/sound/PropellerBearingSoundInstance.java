@@ -72,11 +72,11 @@ public class PropellerBearingSoundInstance extends AbstractTickableSoundInstance
     public void tick() {
         final double rad = this.be.getBehaviour(PropellerActorBehaviour.TYPE).radius;
         if (!this.be.isRemoved() && this.be.getMovedContraption() != null) {
-            final float rpmFac = Mth.clamp(Math.abs(this.be.getAngularSpeed() / 64f), 0.0f, 1.0f);
+            final float rpmFac = Math.clamp(Math.abs(this.be.getAngularSpeed() / 64f), 0.0f, 1.0f);
             this.volume = (float) (this.getLayerVolume() * (float) Math.pow(rpmFac, 2) * rad);//** volumeFactor*//*;
 
             this.attenuation = Attenuation.LINEAR;
-            this.pitch = 0.0f + 1.6f * rpmFac / Mth.clamp((float) rad / 5.0f, 1.0f, 5.0f);
+            this.pitch = 0.0f + 1.6f * rpmFac / Math.clamp((float) rad / 5.0f, 1.0f, 5.0f);
         } else {
             this.stop();
         }

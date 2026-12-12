@@ -114,7 +114,7 @@ public class SteamVentBlockEntity extends SmartBlockEntity implements BlockEntit
         if (fluidTank != null) {
             final FluidTankBlockEntity controller = fluidTank.getControllerBE();
             if (controller != null) {
-                this.efficiency = Mth.clamp(controller.boiler.getEngineEfficiency(controller.getTotalTankSize()), 0, 1);
+                this.efficiency = Math.clamp(controller.boiler.getEngineEfficiency(controller.getTotalTankSize()), 0, 1);
             }
         } else {
             this.efficiency = 0;

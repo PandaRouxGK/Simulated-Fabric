@@ -27,7 +27,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import java.util.function.Function;
@@ -43,23 +43,23 @@ public final class AeroBlocks {
     public static final NativeDyedBlocks<EnvelopeEncasedShaftBlock> ENVELOPE_ENCASED_SHAFTS = new NativeDyedBlocks<>(color ->
             withItem(color.getSerializedName() + "_envelope_encased_shaft",
                     properties -> EnvelopeEncasedShaftBlock.withCanvas(properties, color),
-                    wooden().sound(envelopeSound()).noOcclusion().mapColor(color),
+                    wooden().sound(envelopeSound()).noOcclusion().mapColor(dev.simulated_team.simulated.util.SimDyeColors.mapColor(color)),
                     new Item.Properties(), Visibility.INVISIBLE));
 
     public static final HotAirBurnerBlock HOT_AIR_BURNER = withItem("adjustable_burner", HotAirBurnerBlock::new,
-            stone().sound(SoundType.NETHERITE_BLOCK).noOcclusion().lightLevel(HotAirBurnerBlock::getLightPower));
+            stone().sound(BlockSoundSets.NETHERITE_BLOCK).noOcclusion().lightLevel(HotAirBurnerBlock::getLightPower));
     public static final SteamVentBlock STEAM_VENT = withItem("steam_vent", SteamVentBlock::new,
-            stone().sound(SoundType.NETHERITE_BLOCK).noOcclusion());
+            stone().sound(BlockSoundSets.NETHERITE_BLOCK).noOcclusion());
     public static final PropellerBearingBlock PROPELLER_BEARING = withItem("propeller_bearing", PropellerBearingBlock::new,
-            stone().sound(SoundType.COPPER).noOcclusion());
+            stone().sound(BlockSoundSets.COPPER).noOcclusion());
     public static final GyroscopicPropellerBearingBlock GYROSCOPIC_PROPELLER_BEARING = withItem("gyroscopic_propeller_bearing",
-            GyroscopicPropellerBearingBlock::new, stone().sound(SoundType.COPPER).noOcclusion());
+            GyroscopicPropellerBearingBlock::new, stone().sound(BlockSoundSets.COPPER).noOcclusion());
     public static final SmartPropellerBlock SMART_PROPELLER = withItem("smart_propeller", SmartPropellerBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_BLOCK));
     public static final AndesitePropellerBlock ANDESITE_PROPELLER = withItem("andesite_propeller", AndesitePropellerBlock::new,
-            wooden().sound(SoundType.WOOD));
+            wooden().sound(BlockSoundSets.WOOD));
     public static final WoodenPropellerBlock WOODEN_PROPELLER = withItem("wooden_propeller", WoodenPropellerBlock::new,
-            wooden().sound(SoundType.WOOD));
+            wooden().sound(BlockSoundSets.WOOD));
     public static final MountedPotatoCannonBlock MOUNTED_POTATO_CANNON = withItem("mounted_potato_cannon", MountedPotatoCannonBlock::new,
             stone().noOcclusion());
     public static final Block LEVITITE = withItem("levitite", Block::new, levitite(),
@@ -69,17 +69,16 @@ public final class AeroBlocks {
 
     private static EnvelopeBlock envelope(DyeColor color) {
         return withItem(color.getSerializedName() + "_envelope", properties -> new EnvelopeBlock(properties, color),
-                wooden().isValidSpawn((state, level, pos, entity) -> false).sound(envelopeSound()).mapColor(color),
+                wooden().isValidSpawn((state, level, pos, entity) -> false).sound(envelopeSound()).mapColor(dev.simulated_team.simulated.util.SimDyeColors.mapColor(color)),
                 new Item.Properties(), color == DyeColor.WHITE ? Visibility.MAIN : Visibility.SEARCH_ONLY);
     }
-    private static SoundType envelopeSound() {
-        return new SimLazySoundType(1, 1, AeroSoundEvents.ENVELOPE_BREAK::event, () -> SoundEvents.WOOL_STEP,
-                AeroSoundEvents.ENVELOPE_PLACE::event, AeroSoundEvents.ENVELOPE_HIT::event, () -> SoundEvents.WOOL_FALL);
+    /** 26.4 keeps block sounds in the data-driven BlockSoundSet registry; see data/aeronautics/block_sound_set. */
+    private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.sounds.BlockSoundSet> envelopeSound() {
+        return SimLazySoundType.of("aeronautics", "envelope");
     }
     private static BlockBehaviour.Properties levitite() {
         return BlockBehaviour.Properties.of().lightLevel(state -> 10).noLootTable().strength(7, 20)
-                .sound(new SimLazySoundType(1, 1, AeroSoundEvents.LEVITITE_BREAK::event, () -> SoundEvents.AMETHYST_BLOCK_STEP,
-                        AeroSoundEvents.LEVITITE_PLACE::event, () -> SoundEvents.AMETHYST_BLOCK_HIT, () -> SoundEvents.AMETHYST_BLOCK_FALL));
+                .sound(SimLazySoundType.of("aeronautics", "levitite"));
     }
     private static BlockBehaviour.Properties wooden() { return BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_SPRUCE_WOOD); }
     private static BlockBehaviour.Properties stone() { return BlockBehaviour.Properties.ofFullCopy(Blocks.ANDESITE); }

@@ -7,9 +7,10 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import foundry.veil.api.client.render.gpu.*;
 import foundry.veil.api.client.render.shader.ShaderManager;
 import foundry.veil.api.client.render.vertex.VertexArray;
@@ -62,7 +63,7 @@ public final class NativeLevititePass implements AutoCloseable {
     private RenderPipeline pipeline(State state) {
         return pipelines.computeIfAbsent(state,key->RenderPipeline.builder().withLocation(SHADER).withVertexShader(SHADER).withFragmentShader(SHADER)
                 .withVertexBinding(0,FORMAT).withPrimitiveTopology(PrimitiveTopology.QUADS).withCull(!key.ghost)
-                .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT),key.color,ColorTargetState.WRITE_ALL))
+                .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT),ColorTargetState.WRITE_ALL))
                 .withDepthStencilState(new DepthStencilState(key.ghost?CompareOp.ALWAYS_PASS:CompareOp.GREATER_THAN_OR_EQUAL,!key.ghost))
                 .withBindGroupLayout(BindGroupLayout.builder().withUniform("LevititeUniforms",UniformType.UNIFORM_BUFFER)
                         .withUniform("Fog",UniformType.UNIFORM_BUFFER).withUniform("Sampler0",UniformType.COMBINED_IMAGE_SAMPLER)
@@ -91,7 +92,7 @@ public final class NativeLevititePass implements AutoCloseable {
                     try(var cpu=new ByteBufferBuilder(Math.max(1024,request.vertices.size()*FORMAT.getVertexSize()))) {
                         var out=new BufferBuilder(cpu,PrimitiveTopology.QUADS,FORMAT);
                         for(var v:request.vertices)out.addVertex(v.x(),v.y(),v.z()).setColor(v.color()).setUv(v.u(),v.v()).setLight(v.light()).setNormal(v.nx(),v.ny(),v.nz());
-                        mesh.upload(encoder,out.buildOrThrow(),VertexArray.DrawUsage.STATIC);
+                        mesh.upload(encoder,out.buildOrThrow(),FORMAT,VertexArray.DrawUsage.STATIC);
                     } catch(RuntimeException|Error failure){mesh.close();throw failure;}
                     uploaded=new Uploaded(mesh,frame);meshes.put(request.key,uploaded);
                 }

@@ -78,9 +78,9 @@ public final class NativeLevititeRenderer {
         try(var main=GpuFramebuffer.borrow(device,"Levitite main",context.mainTarget());
             var submission=PASS.record(encoder,VeilRenderSystem.renderer().getShaderManager(),main,context.camera().projectionMatrix,
                     context.levelState().gameTime%100000+context.levelState().worldPartialTicks,requests,
-                    new NativeLevititePass.Texture(atlas.getTextureView(),atlas.getSampler()),
+                    new NativeLevititePass.Texture(atlas.textureView(),atlas.sampler()),
                     new NativeLevititePass.Texture(context.gameRenderer().levelLightmap(),RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR,false)),
-                    new NativeLevititePass.Texture(noise.getTextureView(),noise.getSampler()),RenderSystem.getShaderFog())) {encoder.submit();}
+                    new NativeLevititePass.Texture(noise.textureView(),noise.sampler()),RenderSystem.getShaderFog())) {encoder.submit();}
     }
     public static void free(){PENDING.clear();PASS.close();LevititeShaderManager.clear();}
     private NativeLevititeRenderer(){ }

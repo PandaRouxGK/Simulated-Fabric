@@ -6,50 +6,58 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.*;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.material.*;
+import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+
 import java.util.Optional;
 
-/** Native source/flowing pair with the original levitite spread parameters. */
-public abstract class LevititeBlendFluid extends FlowingFluid {
-    @Override public Fluid getSource() { return NativeAeroFluids.SOURCE; }
-    @Override public Fluid getFlowing() { return NativeAeroFluids.FLOWING; }
-    @Override public Item getBucket() { return NativeAeroFluids.BUCKET; }
-    @Override public boolean isSame(Fluid other) { return other == getSource() || other == getFlowing(); }
-    @Override protected boolean canConvertToSource(ServerLevel level) { return false; }
-    @Override public int getSlopeFindDistance(LevelReader level) { return 3; }
-    @Override public int getDropOff(LevelReader level) { return 2; }
-    @Override public int getTickDelay(LevelReader level) { return 25; }
-    @Override public float getExplosionResistance() { return 100; }
-    @Override public boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid other, Direction side) { return false; }
-    @Override public BlockState createLegacyBlock(FluidState state) {
+/**
+ * Native levitite blend fluid with the original spread parameters. 26.4 keeps one flowing fluid
+ * instance and separates source from flowing with the SOURCE property, so the former Source and
+ * Flowing pair is a single type that owns both states.
+ */
+public class LevititeBlendFluid extends FlowingFluid implements LevititeBlendDummyInterface {
+    public LevititeBlendFluid(final Fluid.Properties properties) {
+        super(properties);
+    }
+
+    @Override protected boolean canConvertToSource(final ServerLevel level) { return false; }
+    @Override public int getSlopeFindDistance(final LevelReader level) { return 3; }
+    @Override public int getDropOff(final LevelReader level) { return 2; }
+    @Override public int getTickDelay(final LevelReader level) { return 25; }
+    @Override public boolean canBeReplacedWith(final FluidState state, final BlockGetter level, final BlockPos pos,
+                                               final FluidState other, final Direction side) { return false; }
+    @Override public BlockState createLegacyBlock(final FluidState state) {
         return NativeAeroFluids.BLOCK.defaultBlockState().setValue(LiquidBlock.LEVEL, getLegacyLevel(state));
     }
-    @Override protected void beforeDestroyingBlock(LevelAccessor level, BlockPos pos, BlockState state) {
+    @Override protected void beforeDestroyingBlock(final LevelAccessor level, final BlockPos pos, final BlockState state) {
         Block.dropResources(state, level, pos, state.hasBlockEntity() ? level.getBlockEntity(pos) : null);
     }
     @Override public Optional<SoundEvent> getPickupSound() { return Optional.of(AeroSoundEvents.LEVITITE_BLEND_FILL.event()); }
+    @Override public boolean isSource(final FluidState state) { return state.getType() == this && state.getValue(SOURCE); }
+    @Override public int getAmount(final FluidState state) { return state.getValue(LEVEL); }
 
-    public static final class Source extends LevititeBlendFluid implements LevititeBlendDummyInterface {
-        @Override public boolean isSource(FluidState state) { return true; }
-        @Override public int getAmount(FluidState state) { return 8; }
-        @Override public void tick(ServerLevel level, BlockPos pos, BlockState block, FluidState state) {
-            super.tick(level, pos, block, state);
-            // Only the original custom source fluid starts/propagates crystallization.
-            levititeBlendTick(level, pos, state);
-        }
+    @Override
+    public void tick(final ServerLevel level, final BlockPos pos, final BlockState block, final FluidState state) {
+        super.tick(level, pos, block, state);
+        // Only the original custom source fluid starts or propagates crystallization.
+        if (state.getValue(SOURCE)) levititeBlendTick(level, pos, state);
     }
-    public static final class Flowing extends LevititeBlendFluid {
-        public Flowing() { registerDefaultState(defaultFluidState().setValue(LEVEL, 7)); }
-        @Override protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
-            super.createFluidStateDefinition(builder); builder.add(LEVEL);
-        }
-        @Override public boolean isSource(FluidState state) { return false; }
-        @Override public int getAmount(FluidState state) { return state.getValue(LEVEL); }
+
+    /** Unused reference kept so the fluid still names water as its fallback for mod integrations. */
+    static Fluid water() { return Fluids.WATER; }
+
+    /** The block-level tick hook runs on the server only; the level argument stays the generic type. */
+    private void levititeBlendTick(final ServerLevel level, final BlockPos pos, final FluidState state) {
+        LevititeBlendDummyInterface.super.levititeBlendTick((Level) level, pos, state);
     }
 }

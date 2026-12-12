@@ -304,12 +304,17 @@ public class MountedPotatoCannonBlockEntity extends KineticBlockEntity implement
 		}
 	}
 
+	/** 26.4 exposes only a HolderGetter from value input; item stacks still read through the level registries. */
+	private net.minecraft.core.HolderLookup.Provider registryLookup() {
+		return this.level == null ? net.minecraft.core.RegistryAccess.EMPTY : this.level.registryAccess();
+	}
+
 	@Override
 	protected void read(final ValueInput compound, final boolean clientPacket) {
 		super.read(compound, clientPacket);
 
-		this.inventory.read(compound.lookup(), compound.read("inventory", CompoundTag.CODEC).orElseGet(CompoundTag::new));
-		this.inventory.updateCachedType(compound.lookup(), this.inventory.slot.getStack());
+		this.inventory.read(registryLookup(), compound.read("inventory", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+		this.inventory.updateCachedType(registryLookup(), this.inventory.slot.getStack());
 		if (clientPacket && compound.getBooleanOr("NeedsUpdate", false)) {
 			this.resetAndUpdate();
 		}
@@ -360,7 +365,7 @@ public class MountedPotatoCannonBlockEntity extends KineticBlockEntity implement
 	}
 
 	public float getCogwheelSpeed() {
-		return -Mth.clamp(this.getSpeed(), -1.0F, 1.0F);
+		return -Math.clamp(this.getSpeed(), -1.0F, 1.0F);
 	}
 
 	public float getItemTime(final float partialTicks) {

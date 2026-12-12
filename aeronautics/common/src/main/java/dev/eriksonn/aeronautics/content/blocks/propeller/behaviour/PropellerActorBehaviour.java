@@ -325,12 +325,12 @@ public class PropellerActorBehaviour extends BlockEntityBehaviour implements IHa
             this.getWorld().addParticle(ParticleTypes.DUST_PLUME, hitPos.x, hitPos.y, hitPos.z, particleVelocity.x, particleVelocity.y, particleVelocity.z);
             if (hitState.is(BlockTags.MINEABLE_WITH_SHOVEL)) {
                 this.getWorld().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, hitState), hitPos.x, hitPos.y, hitPos.z, particleVelocity.x, particleVelocity.y, particleVelocity.z);
-            } else if (fluid.isSame(Fluids.WATER)) {
+            } else if (dev.simulated_team.simulated.util.SimFluidCompat.isSame(fluid, Fluids.WATER)) {
                 this.getWorld().addParticle(ParticleTypes.SPLASH, hitPos.x, hitPos.y, hitPos.z, 0, 0, 0);
                 if (this.getWorld().getRandom().nextDouble() < 0.2)
                     this.getWorld().addParticle(ParticleTypes.BUBBLE, hitPos.x, hitPos.y, hitPos.z, 0, 0, 0);
 
-            } else if (fluid.isSame(Fluids.LAVA)) {
+            } else if (dev.simulated_team.simulated.util.SimFluidCompat.isSame(fluid, Fluids.LAVA)) {
                 this.getWorld().addParticle(ParticleTypes.SMOKE, hitPos.x, hitPos.y, hitPos.z, 0, 0, 0);
                 if (this.getWorld().getRandom().nextDouble() < 0.2)
                     this.getWorld().addParticle(ParticleTypes.LAVA, hitPos.x, hitPos.y, hitPos.z, 0, 0, 0);

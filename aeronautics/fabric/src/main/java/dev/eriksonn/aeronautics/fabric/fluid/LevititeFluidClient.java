@@ -31,7 +31,7 @@ public final class LevititeFluidClient {
         if (!camera.isInitialized()) return;
         final var pos = camera.blockPosition();
         final var fluid = level.getFluidState(pos);
-        if (!fluid.getType().isSame(NativeAeroFluids.SOURCE)
+        if (fluid.getType() != NativeAeroFluids.SOURCE
                 || camera.position().y >= pos.getY() + fluid.getHeight(level, pos)) return;
         final int color = AeroColors.LEVIBLEND_THE_FOG_IS_COMING;
         final float distance = 3 * AllConfigs.client().chocolateTransparencyMultiplier.getF();

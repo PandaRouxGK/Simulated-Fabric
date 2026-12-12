@@ -44,7 +44,7 @@ public final class LevititeFluidPhysics {
         if (!lava.is(FluidTags.LAVA)) return;
         for (final var side : Direction.values()) {
             if (side == Direction.DOWN || !level.isLoaded(pos.relative(side))) continue;
-            if (!level.getFluidState(pos.relative(side)).getType().isSame(NativeAeroFluids.SOURCE)) continue;
+            if (level.getFluidState(pos.relative(side)).getType() != NativeAeroFluids.SOURCE) continue;
             level.setBlockAndUpdate(pos, (lava.isSource() ? Blocks.OBSIDIAN : Blocks.CALCITE).defaultBlockState());
             level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.5f, 2.6f);
             return;

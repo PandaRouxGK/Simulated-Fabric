@@ -44,7 +44,7 @@ public final class ClientBalloonEffectRenderer {
             // Every heater predicts the same volume; retain the original conservative maximum.
             for (final BlockEntityLiftingGasProvider heater : balloon.getHeaters())
                 filledPercent = Math.max(filledPercent, (float) heater.getClientPredictedVolume() / balloon.getCapacity());
-            final float cutoff = (1 - Mth.clamp(filledPercent, 0, 1)) * (balloon.getHeight() + 1);
+            final float cutoff = (1 - Math.clamp(filledPercent, 0, 1)) * (balloon.getHeight() + 1);
             final var geometry = region.geometry(encoder, context.camera().viewRotationMatrix, context.camera().pos, cutoff);
             if (geometry != null) geometries.add(geometry);
         }
@@ -53,7 +53,7 @@ public final class ClientBalloonEffectRenderer {
         final float scroll = (context.levelState().gameTime + context.levelState().worldPartialTicks) / -20f;
         try (var submission = HEAT.record(encoder, renderer.getShaderManager(), Runnable::run,
                 context.camera().projectionMatrix, scroll, geometries,
-                side.getTextureView(), side.getSampler(), top.getTextureView(), top.getSampler())) {
+                side.textureView(), side.sampler(), top.textureView(), top.sampler())) {
             encoder.submit();
         }
         post.getPostPipelineContext().setFramebuffer(FBO_ID, target);

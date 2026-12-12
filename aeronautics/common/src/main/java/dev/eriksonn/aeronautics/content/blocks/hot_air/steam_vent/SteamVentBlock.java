@@ -72,7 +72,7 @@ public class SteamVentBlock extends Block implements NativeEntityBlock<SteamVent
             final Variant current = blockState.getValue(VARIANT);
             if (conversion != current) {
                 level.setBlockAndUpdate(blockPos, blockState.setValue(VARIANT, conversion));
-                level.playLocalSound(blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.COPPER_PLACE, SoundSource.BLOCKS, 1, 1, false);
+                level.playLocalSound(blockPos.getX(), blockPos.getY(), blockPos.getZ(), com.simibubi.create.foundation.utility.BlockSoundCompat.placeSound(SoundEvents.COPPER).value(), SoundSource.BLOCKS, 1, 1, false);
                 return InteractionResult.SUCCESS;
             }
         }
@@ -139,7 +139,7 @@ public class SteamVentBlock extends Block implements NativeEntityBlock<SteamVent
 
     @Override
     public FluidState getFluidState(final BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : Fluids.EMPTY.defaultFluidState();
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : Fluids.EMPTY.defaultFluidState();
     }
 
     @Override

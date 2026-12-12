@@ -5,8 +5,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.simulated_team.simulated.fabric.registry.NativePartsRenderer;
 import foundry.veil.mixin.rendertype.accessor.RenderTypeAccessor;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -49,7 +50,7 @@ public final class NativeBurnerFlame {
                     .withVertexBinding(0, FORMAT).withPrimitiveTopology(PrimitiveTopology.QUADS).withCull(false)
                     .withColorTargetState(ColorTargetState.DEFAULT).withDepthStencilState(DepthStencilState.DEFAULT)
                     .withBindGroupLayout(layout).build();
-            final var setup = RenderSetup.builder(pipeline).withTexture("FirePalette",
+            final var setup = RenderSetup.builder(stage -> pipeline).withTexture("FirePalette",
                     Identifier.fromNamespaceAndPath("aeronautics", "textures/effects/fire_palette.png"),
                     () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, false)).createRenderSetup();
             return RenderTypeAccessor.veil$create("aeronautics:burner_flame", setup);
