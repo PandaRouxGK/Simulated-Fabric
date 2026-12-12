@@ -45,15 +45,13 @@ public class SimCommand {
                                 .executes(ctx -> lockSubLevels(ctx, false)))));
         cmd.then(Commands.literal("glue")
                 .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
-                .then(Commands.argument("from", BlockPosArgument.blockPos())
-                        .then(Commands.argument("to", BlockPosArgument.blockPos())
-                                .executes(ctx -> glue(ctx, "from", "to"))))
+                .then(Commands.argument("corner", BlockPosArgument.blockPos())
+                        .then(Commands.argument("opposite", BlockPosArgument.blockPos())
+                                .executes(ctx -> glue(ctx, "corner", "opposite"))))
                 // Readable alias; the six-number form above stays unchanged.
-                .then(Commands.literal("from")
-                        .then(Commands.argument("pos1", BlockPosArgument.blockPos())
-                                .then(Commands.literal("to")
-                                        .then(Commands.argument("pos2", BlockPosArgument.blockPos())
-                                                .executes(ctx -> glue(ctx, "pos1", "pos2")))))));
+                .then(Commands.literal("from").then(Commands.argument("pos1", BlockPosArgument.blockPos())
+                        .then(Commands.literal("to").then(Commands.argument("pos2", BlockPosArgument.blockPos())
+                                .executes(ctx -> glue(ctx, "pos1", "pos2")))))));
 
         dispatcher.register(cmd);
     }
