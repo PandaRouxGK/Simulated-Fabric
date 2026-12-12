@@ -58,7 +58,7 @@ public interface NativeWrenchable {
             Block.getDrops(state, level, pos, entity, player, context.getItemInHand()).forEach(
                     stack -> player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY));
         }
-        state.spawnAfterBreak(level, pos, ItemStack.EMPTY, true);
+        state.spawnAfterBreak(level, pos, ItemStack.EMPTY, true, player);
         level.destroyBlock(pos, false);
         PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(level, player, pos, state, entity);
         playRemoveSound(level, pos);

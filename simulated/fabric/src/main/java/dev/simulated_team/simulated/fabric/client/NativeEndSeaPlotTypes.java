@@ -18,7 +18,7 @@ public final class NativeEndSeaPlotTypes {
     public static RenderType type(ChunkSectionLayer layer){return TYPES.computeIfAbsent(layer,key->{
         RenderType original=switch(key){case SOLID->RenderTypes.solidMovingBlock();case CUTOUT->RenderTypes.cutoutMovingBlock();case TRANSLUCENT->RenderTypes.translucentMovingBlock();};
         var state=VeilRenderTypeBuilder.from(((RenderTypeAccessor)(Object)original).veil$getState()).create();
-        var colors=original.pipeline().getColorTargetStates().stream().map(value->value==null?null:value.format()).toList();
+        var colors=java.util.List.of(GpuFormat.RGBA8_UNORM);
         var pipeline=VeilRenderTypeBuilder.pipeline(path("pipeline/end_sea_plot_"+key.name().toLowerCase(java.util.Locale.ROOT)),state,
                 DefaultVertexFormat.BLOCK,PrimitiveTopology.QUADS,colors,GpuFormat.D32_FLOAT);
         var setup=VeilRenderTypeBuilder.setup(pipeline,state,true,key==ChunkSectionLayer.TRANSLUCENT,true);

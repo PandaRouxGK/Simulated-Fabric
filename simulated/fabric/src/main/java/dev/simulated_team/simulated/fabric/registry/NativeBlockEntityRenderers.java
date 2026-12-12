@@ -27,7 +27,12 @@ import dev.simulated_team.simulated.content.blocks.throttle_lever.ThrottleLeverR
 import dev.simulated_team.simulated.content.blocks.torsion_spring.TorsionSpringRenderer;
 import dev.simulated_team.simulated.content.blocks.velocity_sensor.VelocitySensorRenderer;
 import dev.simulated_team.simulated.index.SimBlockEntityTypes;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 
 /**
  * Explicit client registrations for every original BER. Former Flywheel visual-only paths must be
@@ -35,42 +40,47 @@ import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
  * The original non-instanced animation implementations remain in their renderer source files.
  */
 public final class NativeBlockEntityRenderers {
-    private static boolean registered;
-
-    public static void register() {
-        if (registered) return;
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.SIMPLE_BE, AnalogTransmissionRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.TORSION_SPRING, TorsionSpringRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.PHYSICS_ASSEMBLER, PhysicsAssemblerRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.ROPE_WINCH, RopeWinchRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.ROPE_CONNECTOR, RopeConnectorRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.DOCKING_CONNECTOR, DockingConnectorRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.ALTITUDE_SENSOR, AltitudeSensorRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.GIMBAL_SENSOR, GimbalSensorRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.PORTABLE_ENGINE, PortableEngineRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.SWIVEL_BEARING, SwivelBearingRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.STEERING_WHEEL, SteeringWheelRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.SPRING, SpringRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.SWIVEL_BEARING_LINK_BLOCK, SwivelBearingPlateBlockRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.LINKED_TYPEWRITER, LinkedTypewriterRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.OPTICAL_SENSOR, OpticalSensorRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.LASER_POINTER, LaserPointerRenderer::new);
+    /** 26.4 builds block entity renderers from a client registry, so every renderer is added to it. */
+    public static void register(final WritableRegistry<BlockEntityRendererProvider<?, ?>> registry) {
+        register(registry, SimBlockEntityTypes.SIMPLE_BE, AnalogTransmissionRenderer::new);
+        register(registry, SimBlockEntityTypes.TORSION_SPRING, TorsionSpringRenderer::new);
+        register(registry, SimBlockEntityTypes.PHYSICS_ASSEMBLER, PhysicsAssemblerRenderer::new);
+        register(registry, SimBlockEntityTypes.ROPE_WINCH, RopeWinchRenderer::new);
+        register(registry, SimBlockEntityTypes.ROPE_CONNECTOR, RopeConnectorRenderer::new);
+        register(registry, SimBlockEntityTypes.DOCKING_CONNECTOR, DockingConnectorRenderer::new);
+        register(registry, SimBlockEntityTypes.ALTITUDE_SENSOR, AltitudeSensorRenderer::new);
+        register(registry, SimBlockEntityTypes.GIMBAL_SENSOR, GimbalSensorRenderer::new);
+        register(registry, SimBlockEntityTypes.PORTABLE_ENGINE, PortableEngineRenderer::new);
+        register(registry, SimBlockEntityTypes.SWIVEL_BEARING, SwivelBearingRenderer::new);
+        register(registry, SimBlockEntityTypes.STEERING_WHEEL, SteeringWheelRenderer::new);
+        register(registry, SimBlockEntityTypes.SPRING, SpringRenderer::new);
+        register(registry, SimBlockEntityTypes.SWIVEL_BEARING_LINK_BLOCK, SwivelBearingPlateBlockRenderer::new);
+        register(registry, SimBlockEntityTypes.LINKED_TYPEWRITER, LinkedTypewriterRenderer::new);
+        register(registry, SimBlockEntityTypes.OPTICAL_SENSOR, OpticalSensorRenderer::new);
+        register(registry, SimBlockEntityTypes.LASER_POINTER, LaserPointerRenderer::new);
         // LASER_SENSOR has no dynamic geometry; Create's native global behaviour renderer owns its filter/value boxes.
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.VELOCITY_SENSOR, VelocitySensorRenderer::new);
+        register(registry, SimBlockEntityTypes.VELOCITY_SENSOR, VelocitySensorRenderer::new);
         // DIRECTIONAL_LINKED_RECEIVER likewise used only the now-global native behaviour renderer.
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.NAMEPLATE, NameplateRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.MODULATING_LINKED_RECEIVER, ModulatingLinkedReceiverRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.REDSTONE_ACCUMULATOR, RedstoneAccumulatorRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.NAVIGATION_TABLE, NavTableRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.REDSTONE_INDUCTOR, RedstoneInductorRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.THROTTLE_LEVER, ThrottleLeverRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.AUGER_SHAFT, AugerShaftRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.MERGING_GLUE, MergingGlueRenderer::new);
-        BlockEntityRendererRegistry.register(SimBlockEntityTypes.DIRECTIONAL_GEARSHIFT, DirectionalGearshiftRenderer::new);
+        register(registry, SimBlockEntityTypes.NAMEPLATE, NameplateRenderer::new);
+        register(registry, SimBlockEntityTypes.MODULATING_LINKED_RECEIVER, ModulatingLinkedReceiverRenderer::new);
+        register(registry, SimBlockEntityTypes.REDSTONE_ACCUMULATOR, RedstoneAccumulatorRenderer::new);
+        register(registry, SimBlockEntityTypes.NAVIGATION_TABLE, NavTableRenderer::new);
+        register(registry, SimBlockEntityTypes.REDSTONE_INDUCTOR, RedstoneInductorRenderer::new);
+        register(registry, SimBlockEntityTypes.THROTTLE_LEVER, ThrottleLeverRenderer::new);
+        register(registry, SimBlockEntityTypes.AUGER_SHAFT, AugerShaftRenderer::new);
+        register(registry, SimBlockEntityTypes.MERGING_GLUE, MergingGlueRenderer::new);
+        register(registry, SimBlockEntityTypes.DIRECTIONAL_GEARSHIFT, DirectionalGearshiftRenderer::new);
         com.simibubi.create.content.contraptions.render.ActorRenderer.REGISTRY.register(
                 dev.simulated_team.simulated.index.SimBlocks.ALTITUDE_SENSOR,
                 new dev.simulated_team.simulated.content.blocks.altitude_sensor.AltitudeSensorActorRenderer());
-        registered = true;
+    }
+
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState>
+    void register(final WritableRegistry<BlockEntityRendererProvider<?, ?>> registry,
+                  final net.minecraft.world.level.block.entity.BlockEntityType<? extends T> type,
+                  final BlockEntityRendererProvider<T, S> provider) {
+        Registry.register(registry, ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)), provider);
     }
 
     private NativeBlockEntityRenderers() {}

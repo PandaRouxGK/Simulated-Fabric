@@ -121,7 +121,7 @@ public class VelocitySensorBlockEntity extends SmartBlockEntity implements IHave
 
             this.sendData();
         } else { // is clientside
-            this.fanSpeed.updateChaseTarget(Mth.clamp(this.getAdjustedVelocity() / this.maxSpeed.getValue(), -1, 1));
+            this.fanSpeed.updateChaseTarget(Math.clamp(this.getAdjustedVelocity() / this.maxSpeed.getValue(), -1, 1));
             this.fanSpeed.tickChaser();
             this.oldFanAngle = this.fanAngle;
             this.fanAngle += this.fanSpeed.getValue();
@@ -159,7 +159,7 @@ public class VelocitySensorBlockEntity extends SmartBlockEntity implements IHave
         super.read(tag, clientPacket);
 
         this.adjustedVelocity = tag.getFloatOr("AdjustedVelocity", 0f);
-        this.signedRedstoneStrength = Mth.clamp(-15, 15, tag.getIntOr("SignedRedstoneStrength", 0));
+        this.signedRedstoneStrength = Math.clamp(-15, 15, tag.getIntOr("SignedRedstoneStrength", 0));
     }
 
     public Vector3dc getCurrentNormal() {

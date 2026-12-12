@@ -6,7 +6,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
@@ -55,7 +55,7 @@ public final class NativeDiagramPass implements AutoCloseable {
         var pipeline = RenderPipeline.builder().withLocation(path("pipeline/diagram"))
                 .withVertexShader(shader).withFragmentShader(shader).withBindGroupLayout(bindings.build())
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES).withCull(false).withDepthStencilState(Optional.empty())
-                .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_ALL)).build();
+                .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL)).build();
         try (var source = new GpuShaderSource(Minecraft.getInstance().getResourceManager())) {
             program = new GpuShaderProgram(device, pipeline, source, Runnable::run);
         }
@@ -73,8 +73,8 @@ public final class NativeDiagramPass implements AutoCloseable {
         pass.program.setTexture("DiffuseSampler0", source.color(0).view(), pass.clamp);
         pass.program.setTexture("DiffuseDepthSampler", source.depth().view(), pass.clamp);
         var textures = Minecraft.getInstance().getTextureManager();
-        pass.program.setTexture("Palette", textures.getTexture(path("textures/effects/diagram_palette.png")).getTextureView(), pass.clamp);
-        pass.program.setTexture("Dither", textures.getTexture(path("textures/effects/dither.png")).getTextureView(), pass.repeat);
+        pass.program.setTexture("Palette", textures.getTexture(path("textures/effects/diagram_palette.png")).textureView(), pass.clamp);
+        pass.program.setTexture("Dither", textures.getTexture(path("textures/effects/dither.png")).textureView(), pass.repeat);
         var encoder = RenderSystem.getDevice().createCommandEncoder();
         pass.program.prepare(encoder);
         try (var draw = target.beginPass(encoder)) { pass.program.bind(draw); draw.draw(3, 1, 0, 0); }
@@ -92,7 +92,7 @@ public final class NativeDiagramPass implements AutoCloseable {
         var device = RenderSystem.getDevice();
         try (var buffer = device.createBuffer(() -> "Diagram decoration coverage", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, (long) pixels * 4)) {
             var encoder = device.createCommandEncoder();
-            encoder.copyTextureToBuffer(framebuffer.color(0).texture(), buffer, 0, () -> {}, 0);
+            encoder.copyTextureToBuffer(framebuffer.color(0).texture(), buffer, 0L, 0);
             try (var fence = encoder.createFence()) {
                 encoder.submit();
                 if (!fence.awaitCompletion(10_000_000_000L)) throw new IllegalStateException("Diagram coverage read timed out");

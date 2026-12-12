@@ -50,7 +50,7 @@ public class SimIcons extends AllIcons implements net.createmod.catnip.gui.eleme
     }
 
     public void render(final GuiGraphicsExtractor graphics, final int x, final int y, final int color) {
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ICON_ATLAS,
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, ICON_ATLAS,
                 x, y, this.iconX, this.iconY, 16, 16, ICON_ATLAS_SIZE, ICON_ATLAS_SIZE, color);
     }
 }

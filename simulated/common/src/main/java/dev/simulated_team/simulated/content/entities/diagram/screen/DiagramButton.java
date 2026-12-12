@@ -45,7 +45,9 @@ public class DiagramButton extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float partialTicks) {
+    protected void extractWidgetRenderState(final GuiGraphicsExtractor guiGraphics) {
+        final int mouseX = guiGraphics.mouseX(), mouseY = guiGraphics.mouseY();
+        final float partialTicks = guiGraphics.partialTicks();
         this.texture.render(guiGraphics, this.getX() - 1, this.getY() - 1, this.isHovered() || this.iconSwitch.getAsBoolean() ? DiagramScreen.BUTTON_COLOR : DiagramScreen.DULL_BUTTON_COLOR);
 
         if (this.diagramTooltip != null && this.isHovered()) {
@@ -56,7 +58,7 @@ public class DiagramButton extends AbstractWidget {
 
     @Override
     public void playDownSound(final SoundManager handler) {
-        handler.play(SimpleSoundInstance.forUI(SimSoundEvents.DIAGRAM_TAP.event(), 1.0F));
+        handler.play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SimSoundEvents.DIAGRAM_TAP.event()), 1.0F, 1.0F));
     }
 
     @Override

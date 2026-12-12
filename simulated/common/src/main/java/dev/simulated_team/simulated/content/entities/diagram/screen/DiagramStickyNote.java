@@ -79,7 +79,7 @@ public class DiagramStickyNote extends DiagramButton {
 
     public void activate() {
         if (!this.active) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F, 1.0F));
             this.active = true;
         }
     }
@@ -179,7 +179,9 @@ public class DiagramStickyNote extends DiagramButton {
     }
 
     @Override
-    protected void extractWidgetRenderState(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float partialTicks) {
+    protected void extractWidgetRenderState(final GuiGraphicsExtractor guiGraphics) {
+        final int mouseX = guiGraphics.mouseX(), mouseY = guiGraphics.mouseY();
+        final float partialTicks = guiGraphics.partialTicks();
         final var ps = guiGraphics.pose();
         ps.pushMatrix();
 

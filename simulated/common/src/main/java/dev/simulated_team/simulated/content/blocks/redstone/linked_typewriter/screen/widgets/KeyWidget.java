@@ -7,7 +7,7 @@ import dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.sc
 import dev.simulated_team.simulated.index.SimGUITextures;
 import net.createmod.catnip.data.Couple;
 import dev.simulated_team.simulated.index.SimIcons;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import dev.simulated_team.simulated.fabric.client.gui.NativePanelWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -45,11 +45,13 @@ public class KeyWidget extends NativePanelWidget {
         this.setX(x);
         this.setY(y);
         this.keyboardActive = keyboardActive;
-        this.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        this.extractRenderState(pGuiGraphics);
     }
 
     @Override
-    public void extractWidgetRenderState(@NotNull final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
+    public void extractWidgetRenderState(@NotNull final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+        final float partialTicks = graphics.partialTicks();
         final SimGUITextures start = this.bound ? SimGUITextures.KEY_START : SimGUITextures.INACTIVE_KEY_START;
         final SimGUITextures middle = this.bound ? SimGUITextures.KEY_MIDDLE : SimGUITextures.INACTIVE_KEY_MIDDLE;
         final SimGUITextures end = this.bound ? SimGUITextures.KEY_END : SimGUITextures.INACTIVE_KEY_END;
@@ -113,7 +115,7 @@ public class KeyWidget extends NativePanelWidget {
             pGuiGraphics.item(coupled.getFirst().getStack(), this.getX() + freqX + 1, this.getY() - yOffset - bgHeight + 5);
             pGuiGraphics.item(coupled.getSecond().getStack(), this.getX() + freqX + 19, this.getY() - yOffset - bgHeight + 5);
 
-            pGuiGraphics.text(Minecraft.getInstance().font, keyName.getString(), this.getX() + textX - 1, this.getY() - yOffset - textHeight - 2, 0xff000000 | DyeColor.BLACK.getTextColor(), false);
+            pGuiGraphics.text(Minecraft.getInstance().font, keyName.getString(), this.getX() + textX - 1, this.getY() - yOffset - textHeight - 2, 0xff000000 | dev.simulated_team.simulated.util.SimDyeColors.textColor(DyeColor.BLACK), false);
         }
     }
 
@@ -122,8 +124,9 @@ public class KeyWidget extends NativePanelWidget {
                 .getDisplayName();
     }
 
-    private void extractBackground(@NotNull final GuiGraphicsExtractor pGuiGraphics, final int x, final int y, final int w, final int h) {
+    private void extractBackground(@NotNull final GuiGraphicsExtractor pGuiGraphics,
+                                   final int x, final int y, final int w, final int h) {
         final SimGUITextures bg = SimGUITextures.LINKED_TYPEWRITER_TOOLTIP_BACKGROUND;
-        pGuiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, bg.location, x, y, w, h);
+        pGuiGraphics.blitSprite(GuiPipeline.TEXTURED, bg.location, x, y, w, h);
     }
 }

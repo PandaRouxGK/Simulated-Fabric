@@ -83,7 +83,7 @@ public class ChasingLineInstruction extends TickingInstruction {
     public void tick(final PonderScene scene) {
         super.tick(scene);
 
-        float percentage = Mth.clamp((((float) (this.totalTicks - this.remainingTicks) / (float) this.lerpTicks)), 0, 1);
+        float percentage = Math.clamp((((float) (this.totalTicks - this.remainingTicks) / (float) this.lerpTicks)), 0, 1);
 
         percentage = this.smoothing.apply(percentage);
 

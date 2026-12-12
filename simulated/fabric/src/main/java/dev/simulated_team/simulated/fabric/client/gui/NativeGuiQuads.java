@@ -1,12 +1,12 @@
 package dev.simulated_team.simulated.fabric.client.gui;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2f;
@@ -18,7 +18,7 @@ public final class NativeGuiQuads {
             float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1,
             int topLeft, int bottomLeft, int bottomRight, int topRight, ScreenRectangle scissorArea) implements GuiElementRenderState {
         public TexturedQuad { pose = new Matrix3x2f(pose); }
-        @Override public RenderPipeline pipeline() { return RenderPipelines.GUI_TEXTURED; }
+        @Override public GuiPipeline pipeline() { return GuiPipeline.TEXTURED; }
         @Override public ScreenRectangle bounds() {
             final int left = (int) Math.floor(Math.min(x0, x1)), top = (int) Math.floor(Math.min(y0, y1));
             final var transformed = new ScreenRectangle(left, top,
@@ -48,7 +48,7 @@ public final class NativeGuiQuads {
         final var image = Minecraft.getInstance().getTextureManager().getTexture(texture);
         final var access = (NativeGuiAccess) gui;
         access.simulated$guiState().addGuiElement(new TexturedQuad(
-                TextureSetup.singleTexture(image.getTextureView(), image.getSampler()), gui.pose(),
+                TextureSetup.singleTexture(image.textureView(), image.sampler()), gui.pose(),
                 x0, y0, x1, y1, u0, v0, u1, v1, topLeft, bottomLeft, bottomRight, topRight, access.simulated$scissor()));
     }
     private NativeGuiQuads() {}

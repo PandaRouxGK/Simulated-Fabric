@@ -67,14 +67,14 @@ public record CFluidType(Fluid fluid, DataComponentPatch data) {
 
         if (obj instanceof CFluidType(Fluid fluid1, DataComponentPatch data1)) {
             // both haves tag, or both no haves tag
-            return this.fluid.isSame(fluid1) && this.data.equals(data1);
+            return dev.simulated_team.simulated.util.SimFluidCompat.isSame(this.fluid, fluid1) && this.data.equals(data1);
         }
         return false;
     }
 
     @Override
     public int hashCode() {
-        final Fluid canonical = this.fluid instanceof FlowingFluid flowing ? flowing.getSource() : this.fluid;
+        final Fluid canonical = this.fluid instanceof FlowingFluid flowing ? flowing.getSource().getType() : this.fluid;
         return 31 * canonical.hashCode() + this.data.hashCode();
     }
 }

@@ -227,9 +227,9 @@ public class KeyEditorScreen {
 
         guiGraphics.disableScissor();
 
-        this.addWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
-        this.confirmWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
-        this.removeAllWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
+        this.addWidget.extractRenderState(guiGraphics);
+        this.confirmWidget.extractRenderState(guiGraphics);
+        this.removeAllWidget.extractRenderState(guiGraphics);
 
         final int fadeOffColor = 0x00000000;
         final int fadeFromColor = 0x77000000;
@@ -261,7 +261,7 @@ public class KeyEditorScreen {
 
         guiGraphics.enableScissor(0, this.topPos() + 20, this.parentScreen.width, this.topPos() + KEY_MENU.height - 35);
         for (final KeyEntryWidget wrapper : this.keyboardEntryWrappers) {
-            wrapper.extractBackground(guiGraphics, v, i, i1);
+            wrapper.extractBackground(guiGraphics);
         }
         guiGraphics.disableScissor();
     }
@@ -318,7 +318,9 @@ public class KeyEditorScreen {
             ps.popMatrix();
         }
 
-        public void extractBackground(final GuiGraphicsExtractor guiGraphics, final float pt, final int mouseX, final int mouseY) {
+        public void extractBackground(final GuiGraphicsExtractor guiGraphics) {
+        final int mouseX = guiGraphics.mouseX(), mouseY = guiGraphics.mouseY();
+        final float pt = guiGraphics.partialTicks();
             final Matrix3x2fStack ps = guiGraphics.pose();
 
             final int editIconOffset = 167;
@@ -364,8 +366,8 @@ public class KeyEditorScreen {
         }
 
         private void renderWidgets(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float pt) {
-            this.editWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
-            this.deleteWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
+            this.editWidget.extractRenderState(guiGraphics);
+            this.deleteWidget.extractRenderState(guiGraphics);
         }
     }
 

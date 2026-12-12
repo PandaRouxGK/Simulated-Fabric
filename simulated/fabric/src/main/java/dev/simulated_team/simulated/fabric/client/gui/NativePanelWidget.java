@@ -29,12 +29,15 @@ public abstract class NativePanelWidget extends AbstractWidget {
     @SuppressWarnings("unchecked") public <T extends NativePanelWidget> T setActive(boolean value) { active = value; return (T) this; }
     public List<Component> getToolTip() { return toolTip; }
     public void tick() {}
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int x, int y, float partial) {
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        final int x = graphics.mouseX();
+        final int y = graphics.mouseY();
+        final float partial = graphics.partialTicks();
         beforeRender(graphics, x, y, partial);
         try { doRender(graphics, x, y, partial); }
         finally { afterRender(graphics, x, y, partial); }
         renderTooltip(graphics, x, y, partial);
-        wasHovered = isHoveredOrFocused();
+        wasHovered = (isHovered() || isFocused());
     }
     protected void beforeRender(GuiGraphicsExtractor graphics, int x, int y, float partial) { graphics.pose().pushMatrix(); }
     protected void doRender(GuiGraphicsExtractor graphics, int x, int y, float partial) {}

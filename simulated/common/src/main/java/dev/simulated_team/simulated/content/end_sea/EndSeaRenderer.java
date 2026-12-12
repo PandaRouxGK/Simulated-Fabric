@@ -34,14 +34,21 @@ public final class EndSeaRenderer {
     };
 
     public static void tick() {}
+    private static net.minecraft.client.renderer.state.level.CameraRenderState pendingCamera;
     public static void render(VeilRenderLevelStageEvent.Stage stage,VeilRenderLevelStageEvent.Context context) {
+        // 26.4 keeps a render pass open at END_MAIN; the layers run once the level passes close.
         if(stage!=VeilRenderLevelStageEvent.Stage.END_MAIN)return;
+        pendingCamera=context.camera();
+    }
+    public static void renderPending(){
+        var camera=pendingCamera;pendingCamera=null;
+        if(camera==null)return;
         var minecraft=Minecraft.getInstance();
         var physics=minecraft.level==null?null:EndSeaPhysicsData.of(minecraft.level);
         var shadowBuffer=EndSeaShadowRenderer.getShadowsFramebuffer();
         if(physics==null||minecraft.player==null||shadowBuffer==null)return;
-        var camera=context.camera();var device=RenderSystem.getDevice();
-        try(var target=GpuFramebuffer.borrow(device,"End Sea world target",context.mainTarget());
+        var device=RenderSystem.getDevice();
+        try(var target=foundry.veil.api.client.render.VeilRenderSystem.getMainFramebuffer();
             var mesh=VertexArray.create(device,"End Sea layers");
             var memory=new ByteBufferBuilder(4*LAYER_COUNT*DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP.getVertexSize())) {
         var builder=new BufferBuilder(memory,PrimitiveTopology.QUADS,DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP);
@@ -84,14 +91,14 @@ public final class EndSeaRenderer {
                     .setUv2(0, 1);
         }
 
-        var encoder=context.createCommandEncoder();
-        mesh.upload(encoder,builder.buildOrThrow(),VertexArray.DrawUsage.STATIC);encoder.submit();
+        var encoder=RenderSystem.getDevice().createCommandEncoder();
+        mesh.upload(encoder,builder.buildOrThrow(),DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,VertexArray.DrawUsage.STATIC);encoder.submit();
         try(var draw=mesh.retain()) {
             EndSeaShadowRenderer.nativePass().layers(target,shadowBuffer,camera.projectionMatrix,camera.viewRotationMatrix,
                     (float)camera.pos.y,(float)physics.startY(),EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS,draw);
         }
         }
-        EndSeaShadowRenderer.renderVoidAnchors(context);
+        EndSeaShadowRenderer.renderVoidAnchors(camera);
     }
     private EndSeaRenderer(){}
 }

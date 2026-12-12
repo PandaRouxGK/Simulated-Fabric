@@ -579,7 +579,7 @@ public class PhysicsStaffClientHandler {
             if (handler.holdingStaff && dragSession != null) {
                 final double currentDistance = dragSession.distance;
                 final boolean sprint = Minecraft.getInstance().options.keySprint.isDown();
-                final double sensMultiplier = Mth.clamp(Math.pow(currentDistance / 10.0, 0.5), 1.0, 5) * (sprint ? 4 : 1);
+                final double sensMultiplier = Math.clamp(Math.pow(currentDistance / 10.0, 0.5), 1.0, 5) * (sprint ? 4 : 1);
                 dragSession.setDistance(handler.clampDistance(currentDistance + deltaY * scrollSensitivity * sensMultiplier));
                 return new Result(true);
             }

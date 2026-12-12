@@ -243,17 +243,19 @@ public class LinkedTypewriterScreen extends AbstractContainerScreen<LinkedTypewr
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor gui, final int mouseX, final int mouseY, final float partial) {
-        super.extractRenderState(gui, mouseX, mouseY, partial);
+    public void extractRenderState(final GuiGraphicsExtractor gui) {
+        final int mouseX = gui.mouseX(), mouseY = gui.mouseY();
+        final float partial = gui.partialTicks();
+        super.extractRenderState(gui);
         if (this.keyEditorScreen.active) this.keyEditorScreen.render(gui, mouseX, mouseY, partial, gui.pose());
         if (this.modifier.modifying) {
             gui.nextStratum();
             this.modifier.render(gui, mouseX, mouseY, partial, gui.pose());
         }
-        extractTooltip(gui, mouseX, mouseY);
     }
 
-    @Override protected void extractLabels(GuiGraphicsExtractor gui, int mouseX, int mouseY) {}
+    @Override protected void extractLabels(GuiGraphicsExtractor gui) {
+        final int mouseX = gui.mouseX(), mouseY = gui.mouseY();}
 
     public void renderPlayerInventory(GuiGraphicsExtractor gui, int x, int y) {
         ScheduleTextures.PLAYER_INVENTORY.render(gui, x, y);
@@ -261,8 +263,11 @@ public class LinkedTypewriterScreen extends AbstractContainerScreen<LinkedTypewr
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor guiGraphics, final int mx, final int my, final float pt) {
-        super.extractBackground(guiGraphics, mx, my, pt);
+    public void extractBackground(final GuiGraphicsExtractor guiGraphics) {
+        final int mx = guiGraphics.mouseX();
+        final int my = guiGraphics.mouseY();
+        final float pt = guiGraphics.partialTicks();
+        super.extractBackground(guiGraphics);
         final int titleX = (this.backgroundMain.width / 2) - (Minecraft.getInstance().font.width(this.getTitle()) / 2);
 
         if (!this.keyEditorScreen.active) {
@@ -286,9 +291,9 @@ public class LinkedTypewriterScreen extends AbstractContainerScreen<LinkedTypewr
                 i++;
             }
 
-            this.mainScreenResetAll.extractRenderState(guiGraphics, mx, my, pt);
-            this.mainScreenConfirm.extractRenderState(guiGraphics, mx, my, pt);
-            this.mainScreenEditBinding.extractRenderState(guiGraphics, mx, my, pt);
+            this.mainScreenResetAll.extractRenderState(guiGraphics);
+            this.mainScreenConfirm.extractRenderState(guiGraphics);
+            this.mainScreenEditBinding.extractRenderState(guiGraphics);
         } else {
             this.keyEditorScreen.renderBG(guiGraphics, pt, mx, my);
         }

@@ -128,8 +128,8 @@ public final class SimpleSubLevelGroupRenderer {
             for (String name : fog.layout().fields().keySet()) if (!name.equals("FogColor")) fog.setFloat(name, 1.0e30f);
             var encoder = device.createCommandEncoder();
             try (var terrainPixels = image(.65f); var featurePixels = image(1)) {
-                encoder.writeToTexture(terrainLight.color(0).texture(), terrainPixels);
-                encoder.writeToTexture(featureLight.color(0).texture(), featurePixels);
+                encoder.writeToTexture(terrainLight.color(0).texture(), terrainPixels.getPixelBytes().duplicate(), 0, 0, 0, 0, 16, 16);
+                encoder.writeToTexture(featureLight.color(0).texture(), featurePixels.getPixelBytes().duplicate(), 0, 0, 0, 0, 16, 16);
                 fog.upload(encoder);
                 encoder.submit();
             }

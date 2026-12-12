@@ -103,7 +103,7 @@ public class SteeringWheelHandler extends BlockHoldInteraction {
             guiGraphics.blit(tex, (int)(centerX - offset) + 2, y + 10, 239, 0, 6, 20, 256, 256);
         }
 
-        final float degrees = Math.abs(angleLimit) <= 180 ? Mth.clamp(realDegrees, -180f, 180f) : wrapDegrees(realDegrees);
+        final float degrees = Math.abs(angleLimit) <= 180 ? Math.clamp(realDegrees, -180f, 180f) : wrapDegrees(realDegrees);
         final int markerX = (int) (centerX - degrees * magicOffset) + 1;
         guiGraphics.blit(tex, markerX, y + 11, 224, 0, 9, 18, 256, 256);
 
@@ -151,7 +151,7 @@ public class SteeringWheelHandler extends BlockHoldInteraction {
         if (yaw != 0) {
             final float oldAngle = rawAngle;
             rawAngle += (float) (yaw / 10 * angleSgn);
-            rawAngle = Mth.clamp(rawAngle, -blockEntity.angleInput.getValue(), blockEntity.angleInput.getValue());
+            rawAngle = Math.clamp(rawAngle, -blockEntity.angleInput.getValue(), blockEntity.angleInput.getValue());
             updated |= oldAngle != rawAngle;
         }
 
@@ -162,7 +162,7 @@ public class SteeringWheelHandler extends BlockHoldInteraction {
     public boolean activeTick(final Level level, final LocalPlayer player) {
         effectiveAngle = rawAngle;
         if (HoldInteractionManager.unblockedShift()) {
-            effectiveAngle = Mth.clamp(Math.round(effectiveAngle / 45) * 45, -blockEntity.angleInput.getValue(), blockEntity.angleInput.getValue());
+            effectiveAngle = Math.clamp(Math.round(effectiveAngle / 45) * 45, -blockEntity.angleInput.getValue(), blockEntity.angleInput.getValue());
             if (!wasShiftKeyDown) {
                 updated = true;
             }

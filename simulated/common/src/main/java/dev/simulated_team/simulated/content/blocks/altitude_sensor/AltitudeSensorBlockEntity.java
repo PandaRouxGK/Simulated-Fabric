@@ -50,7 +50,7 @@ public class AltitudeSensorBlockEntity extends SmartBlockEntity implements IHave
 	public float getValue() {
 		final float y = this.getNormalHeight();
 		final float value = (y - this.lowSignal) / (this.highSignal - this.lowSignal);
-		return Mth.clamp(value, 0.0f, 1.0f);
+		return Math.clamp(value, 0.0f, 1.0f);
 	}
 
 	public float getWorldHeight() {
@@ -81,7 +81,7 @@ public class AltitudeSensorBlockEntity extends SmartBlockEntity implements IHave
 	public float getValue(final float partialTick) {
 		final float y = this.getVisualHeight(partialTick);
 		final float value = (y - this.lowSignal) / (this.highSignal - this.lowSignal);
-		return Mth.clamp(value, 0.0f, 1.0f);
+		return Math.clamp(value, 0.0f, 1.0f);
 	}
 
 	public void updateSignal() {

@@ -31,7 +31,7 @@ public final class NativeSpringGeometry {
     public static int stressColor(double distance,double renderLength,double snapDistance,double renderTime,int stressedRed) {
         final double start=Mth.lerp(.7,renderLength-.75,snapDistance);float alpha=0;
         if(distance>start) {
-            alpha=Mth.clamp((float)((distance-start)/(snapDistance-start)),0,1)*.3f;
+            alpha=Math.clamp((float)((distance-start)/(snapDistance-start)),0,1)*.3f;
             alpha*=Mth.lerp(.25f,(float)Math.sin(renderTime/3)*.5f+.5f,1);
         }
         return stressedRed&0xffffff|(int)(alpha*255)<<24;
@@ -86,7 +86,7 @@ public final class NativeSpringGeometry {
         pointB.fma(influence, normalB, this.controlPointB);
 
         final double len = pointA.distance(pointB);
-        final int initialPointCount = Mth.clamp(Mth.ceil(len), 5, 8);
+        final int initialPointCount = Math.clamp(Mth.ceil(len), 5, 8);
         for (int i = 0; i <= initialPointCount; i++) {
             final double t = (double) i / initialPointCount;
             pointA.lerp(this.controlPointA, t, this.segmentALerp);

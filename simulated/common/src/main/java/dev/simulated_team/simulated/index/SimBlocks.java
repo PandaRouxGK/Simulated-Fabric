@@ -55,7 +55,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -80,7 +80,7 @@ public final class SimBlocks {
 
     public static final MergingGlueBlock MERGING_GLUE = withoutItem("merging_glue", MergingGlueBlock::new,
             BlockBehaviour.Properties.of().noOcclusion().instabreak().mapColor(MapColor.GRASS)
-                    .friction(0.8f).sound(SoundType.SLIME_BLOCK), true);
+                    .friction(0.8f).sound(BlockSoundSets.SLIME_BLOCK), true);
 
     public static final RopeWinchBlock ROPE_WINCH = withItem("rope_winch", RopeWinchBlock::new,
             stone().noOcclusion(), true);
@@ -100,10 +100,10 @@ public final class SimBlocks {
             stone().noOcclusion(), true);
 
     public static final AugerShaftBlock AUGER_SHAFT = withItem("auger_shaft", AugerShaftBlock::new,
-            softMetal().sound(SoundType.NETHERITE_BLOCK).noOcclusion(), true);
+            softMetal().sound(BlockSoundSets.NETHERITE_BLOCK).noOcclusion(), true);
 
     public static final AugerCogBlock AUGER_COG = withItem("auger_cog", AugerCogBlock::new,
-            softMetal().sound(SoundType.NETHERITE_BLOCK).noOcclusion(), true);
+            softMetal().sound(BlockSoundSets.NETHERITE_BLOCK).noOcclusion(), true);
 
     public static final NativeDyedBlocks<PortableEngineBlock> PORTABLE_ENGINES =
             new NativeDyedBlocks<>(SimBlocks::createPortableEngine);
@@ -131,11 +131,11 @@ public final class SimBlocks {
             softMetal().noOcclusion(), false);
 
     public static final DockingConnectorBlock DOCKING_CONNECTOR = withItem("docking_connector", DockingConnectorBlock::new,
-            stone().sound(SoundType.NETHERITE_BLOCK).isRedstoneConductor(SimBlocks::never)
+            stone().sound(BlockSoundSets.NETHERITE_BLOCK).isRedstoneConductor(SimBlocks::never)
                     .forceSolidOn().noOcclusion().dynamicShape(), true);
 
     public static final PairedDockingConnectorBlock PAIRED_DOCKING_CONNECTOR = withoutItem("paired_docking_connector", PairedDockingConnectorBlock::new,
-            stone().sound(SoundType.NETHERITE_BLOCK).noOcclusion().noLootTable()
+            stone().sound(BlockSoundSets.NETHERITE_BLOCK).noOcclusion().noLootTable()
                     .pushReaction(PushReaction.IMMOVEABLE).forceSolidOff(), false);
 
     public static final AnalogTransmissionBlock ANALOG_TRANSMISSION = withItem("analog_transmission", AnalogTransmissionBlock::new,
@@ -163,14 +163,14 @@ public final class SimBlocks {
             BlockBehaviour.Properties.ofFullCopy(Blocks.REPEATER), true);
 
     public static final RedstoneMagnetBlock REDSTONE_MAGNET = withItem("redstone_magnet", RedstoneMagnetBlock::new,
-            stone().sound(SoundType.NETHERITE_BLOCK).noOcclusion(), true);
+            stone().sound(BlockSoundSets.NETHERITE_BLOCK).noOcclusion(), true);
 
     public static final SymmetricSailBlock WHITE_SYMMETRIC_SAIL = withItem("white_symmetric_sail", properties -> SymmetricSailBlock.withCanvas(properties, DyeColor.WHITE),
-            wooden().sound(SoundType.SCAFFOLDING).noOcclusion(), false);
+            wooden().sound(BlockSoundSets.SCAFFOLDING).noOcclusion(), false);
 
     public static final NativeDyedBlocks<SymmetricSailBlock> DYED_SYMMETRIC_SAILS = new NativeDyedBlocks<>(color ->
             color == DyeColor.WHITE ? WHITE_SYMMETRIC_SAIL : withoutItem(color.getSerializedName() + "_symmetric_sail",
-                    properties -> SymmetricSailBlock.withCanvas(properties, color), wooden().sound(SoundType.SCAFFOLDING), false));
+                    properties -> SymmetricSailBlock.withCanvas(properties, color), wooden().sound(BlockSoundSets.SCAFFOLDING), false));
 
     public static final NativeDyedBlocks<NameplateBlock> NAMEPLATES = new NativeDyedBlocks<>(color -> {
         final NameplateBlock block = withItem(color.getSerializedName() + "_nameplate",
@@ -186,7 +186,7 @@ public final class SimBlocks {
     private static HandleBlock createHandle(DyeColor color, HandleBlock.Variant variant) {
         final String prefix = variant == HandleBlock.Variant.DYED && color != null ? color.getSerializedName() : variant.getSerializedName();
         final HandleBlock block = withItem(prefix + "_handle", properties -> new HandleBlock(properties, color, variant),
-                stone().sound(SoundType.COPPER).noOcclusion().forceSolidOn(), false, BlockItem::new,
+                stone().sound(BlockSoundSets.COPPER).noOcclusion().forceSolidOn(), false, BlockItem::new,
                 variant == HandleBlock.Variant.IRON ? Visibility.MAIN : Visibility.SEARCH_ONLY);
         NativeItemUseOverrides.addBlock(block);
         NativeItemCatalog.tooltipKey(block.asItem(), "block.simulated.handle");
@@ -195,7 +195,7 @@ public final class SimBlocks {
 
     private static PortableEngineBlock createPortableEngine(DyeColor color) {
         return withItem(color.getSerializedName() + "_portable_engine", properties -> new PortableEngineBlock(properties, color),
-                stone().sound(SoundType.NETHERITE_BLOCK).lightLevel(state -> PortableEngineBlock.isLitState(state) ? 6 : 0).noOcclusion(),
+                stone().sound(BlockSoundSets.NETHERITE_BLOCK).lightLevel(state -> PortableEngineBlock.isLitState(state) ? 6 : 0).noOcclusion(),
                 true, BlockItem::new, color == DyeColor.RED ? Visibility.MAIN : Visibility.SEARCH_ONLY);
     }
 

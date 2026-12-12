@@ -119,7 +119,7 @@ public class LinkedTypewriterItemBindHandler {
                 LinkedTypewriterInteractionHandler.preventPress(key, scanCode);
 
                 SimLang.builder()
-                        .translate("linked_typewriter.bind_success", InputConstants.getKey(new KeyEvent(key,scanCode,modifiers)).getDisplayName().getString())
+                        .translate("linked_typewriter.bind_success", InputConstants.getKey(new KeyEvent(key,scanCode,modifiers, false)).getDisplayName().getString())
                         .sendStatus(Minecraft.getInstance().player);
             }
         }
@@ -127,7 +127,7 @@ public class LinkedTypewriterItemBindHandler {
         reset();
     }
 
-    public static void renderOverlay(final GuiGraphicsExtractor guiGraphics, final DeltaTracker deltaTracker) {
+    public static void renderOverlay(final GuiGraphicsExtractor guiGraphics) {
         if (LinkedTypewriterInteractionHandler.getMode() != LinkedTypewriterInteractionHandler.Mode.BINDING_FROM_ITEM) {
             return;
         }

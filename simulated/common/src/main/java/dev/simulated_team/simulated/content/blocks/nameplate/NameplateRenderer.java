@@ -38,7 +38,7 @@ public final class NameplateRenderer implements BlockEntityRenderer<NameplateBlo
         pose.translate(1,1,1);pose.translate(0,0,-4.05/16);pose.translate(-pixelsLeft/16f,-(16-pixelsTall)/32.0,0);
         final float scale=pixelsTall/16f;pose.scale(scale,scale,scale);pose.scale(1/7f,1/7f,1/7f);pose.rotate(Axis.ZP.rotationDegrees(180));pose.translate((available-1)/2.0-width/2.0,0,0);
         state.transform=new Matrix4f(pose.last().pose());state.lines=List.copyOf(font.split(Component.literal(trimmed),width));
-        state.color=0xff000000|(entity.glowing?entity.getTextColor().getTextColor():entity.getDarkColor(entity.getTextColor()));
+        state.color=0xff000000|(entity.glowing?dev.simulated_team.simulated.util.SimDyeColors.textColor(entity.getTextColor()):entity.getDarkColor(entity.getTextColor()));
         state.light=entity.glowing?LightCoordsUtil.FULL_BRIGHT:state.lightCoords;
         state.outline=0;
         if(entity.glowing) {

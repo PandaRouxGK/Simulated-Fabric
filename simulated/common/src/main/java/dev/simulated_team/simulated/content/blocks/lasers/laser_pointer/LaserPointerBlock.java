@@ -122,7 +122,7 @@ public class LaserPointerBlock extends DirectionalBlock implements NativeEntityB
         boolean newRainbow = be.isRainbow();
         if (itemStack.getItem() instanceof final DyeItem dyeItem) {
             final DyeColor gatheredColor = itemStack.getOrDefault(net.minecraft.core.component.DataComponents.DYE, net.minecraft.world.item.DyeColor.WHITE);
-            newColor = gatheredColor.getTextColor();
+            newColor = dev.simulated_team.simulated.util.SimDyeColors.textColor(gatheredColor);
         } else if (itemStack.is(SimTags.Items.LASER_POINTER_LENS)) {
             newColor = SimColors.MEDIA_OURPLE;
             newRainbow = false;

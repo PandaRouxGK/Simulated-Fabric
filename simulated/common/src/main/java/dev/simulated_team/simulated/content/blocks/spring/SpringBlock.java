@@ -136,8 +136,8 @@ public class SpringBlock extends WrenchableDirectionalBlock implements NativeEnt
     }
 
     @Override
-    protected void spawnAfterBreak(final BlockState blockState, final ServerLevel serverLevel, final BlockPos blockPos, final ItemStack itemStack, final boolean bl) {
-        super.spawnAfterBreak(blockState, serverLevel, blockPos, itemStack, bl);
+    protected void spawnAfterBreak(final BlockState blockState, final ServerLevel serverLevel, final BlockPos blockPos, final ItemStack itemStack, final boolean bl, final net.minecraft.world.entity.Entity entity) {
+        super.spawnAfterBreak(blockState, serverLevel, blockPos, itemStack, bl, entity);
     }
 
     @Override

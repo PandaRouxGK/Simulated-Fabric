@@ -62,7 +62,9 @@ public class AltitudeSensorScreen extends NativePanelScreen {
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTick) {
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+        final float partialTick = graphics.partialTicks();
         final int a = ((int) (0x50 * Math.min(1, (this.ticksOpen + AnimationTickHolder.getPartialTicks()) / 20f))) << 24;
         graphics.fillGradient(0, 0, this.width, this.height, 0x101010 | a, 0x101010 | a);
 
@@ -84,9 +86,9 @@ public class AltitudeSensorScreen extends NativePanelScreen {
         final int lowMax = (int) (visualLowPT * this.barHeight);
 
         if (this.lowSignal > this.highSignal) {
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, BAR.location, x, y + BAR.height - highMax, BAR.startX, BAR.height - highMax - BAR.startY, BAR.width, BAR.height - (BAR.height - highMax), BAR.texWidth, BAR.texHeight);
+            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, BAR.location, x, y + BAR.height - highMax, BAR.startX, BAR.height - highMax - BAR.startY, BAR.width, BAR.height - (BAR.height - highMax), BAR.texWidth, BAR.texHeight);
         } else {
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, BAR.location, x, y, BAR.startX, BAR.startY, BAR.width, BAR.height - highMax, BAR.texWidth, BAR.texHeight);
+            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, BAR.location, x, y, BAR.startX, BAR.startY, BAR.width, BAR.height - highMax, BAR.texWidth, BAR.texHeight);
         }
 
         dev.simulated_team.simulated.fabric.client.gui.NativeGuiQuads.texturedGradient(graphics, BAR.location,
@@ -158,7 +160,7 @@ public class AltitudeSensorScreen extends NativePanelScreen {
         final int barTop = this.guiTop + 3;
         final int barHeight = 200;
 
-        final float mouseProgress = (float) Mth.clamp(1.0 - (mouseY - barTop) / barHeight, 0.0f, 1.0f);
+        final float mouseProgress = (float) Math.clamp(1.0 - (mouseY - barTop) / barHeight, 0.0f, 1.0f);
 
         final float change;
         if (minecraft.hasControlDown()) {

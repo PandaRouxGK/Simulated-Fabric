@@ -168,7 +168,7 @@ public class RopeWinchBlockEntity extends KineticBlockEntity implements RopeStra
     }
 
     public float getMovementSpeed() {
-        return Mth.clamp(convertToLinear(this.getSpeed()), -.49f, .49f);
+        return Math.clamp(convertToLinear(this.getSpeed()), -.49f, .49f);
     }
 
     @Override

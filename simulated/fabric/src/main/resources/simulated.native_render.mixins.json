@@ -11,7 +11,11 @@
     "NativeLivingSwingAccessor",
     "NativeSwingStateAccessor",
     "NativeClientItemUseMixin",
-    "NativeEndSeaFrameMixin"
+    "NativeEndSeaFrameMixin",
+    "NativeBlockEntityRendererBootstrapMixin",
+    "NativeEntityRendererBootstrapMixin",
+    "NativeMenuScreenBootstrapMixin",
+    "NativeEndSeaTailMixin"
   ],
   "injectors": {
     "defaultRequire": 1

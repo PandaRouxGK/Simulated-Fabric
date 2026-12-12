@@ -200,7 +200,7 @@ public class SteeringWheelBlock extends HorizontalDirectionalBlock
         final Direction facing = blockState.getValue(FACING);
         final SteeringWheelBlockEntity be = this.getBlockEntity(level, blockPos);
 
-        final float frac = Mth.clamp(be.targetAngleToUpdate / be.angleInput.getValue(), -1, 1);
+        final float frac = Math.clamp(be.targetAngleToUpdate / be.angleInput.getValue(), -1, 1);
 
         if (facing == dir) {
             return be.held ? 15 : 0;
@@ -222,7 +222,7 @@ public class SteeringWheelBlock extends HorizontalDirectionalBlock
 
     @Override
     public FluidState getFluidState(final BlockState pState) {
-        return pState.getValue(WATERLOGGED) ? net.minecraft.world.level.material.Fluids.WATER.getSource(false) : super.getFluidState(pState);
+        return pState.getValue(WATERLOGGED) ? net.minecraft.world.level.material.Fluids.WATER.getSource() : super.getFluidState(pState);
     }
 
     @Override

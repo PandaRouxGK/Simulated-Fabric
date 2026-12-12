@@ -119,8 +119,8 @@ public class RopeItem extends Item {
         }
 
         if (ropeHolderA.createRope(ropeHolderB, dropItem)) {
-            level.playSound(null, posA, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.5F, 1F);
-            level.playSound(null, posB, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.5F, 1F);
+            level.playSound(null, posA, com.simibubi.create.foundation.utility.BlockSoundCompat.placeSound(SoundEvents.WOOL).value(), SoundSource.BLOCKS, 0.5F, 1F);
+            level.playSound(null, posB, com.simibubi.create.foundation.utility.BlockSoundCompat.placeSound(SoundEvents.WOOL).value(), SoundSource.BLOCKS, 0.5F, 1F);
             return true;
         }
         return false;

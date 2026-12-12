@@ -70,7 +70,7 @@ public class ClientRopeStrand {
                     if (beforeBeforeIndex >= 0 && !this.stopped) {
                         final ClientRopePoint.Snapshot beforeBefore = buffer.get(beforeBeforeIndex);
 
-                        final double deadReckoningTicks = Mth.clamp(gameTick - before.interpolationTick(), 0, 1);
+                        final double deadReckoningTicks = Math.clamp(gameTick - before.interpolationTick(), 0, 1);
                         final double fraction = deadReckoningTicks / (before.interpolationTick() - beforeBefore.interpolationTick());
 
                         point.position().set(beforeBefore.position())

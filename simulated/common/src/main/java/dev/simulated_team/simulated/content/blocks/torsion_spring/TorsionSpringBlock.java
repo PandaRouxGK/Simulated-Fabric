@@ -71,7 +71,7 @@ public class TorsionSpringBlock extends DirectionalKineticBlock implements Nativ
         final Direction facing = blockState.getValue(FACING);
         final TorsionSpringBlockEntity be = this.getBlockEntity(level, blockPos);
 
-        final float frac = Mth.clamp (be.getAngle() / be.angleInput.getValue(), -1, 1);
+        final float frac = Math.clamp (be.getAngle() / be.angleInput.getValue(), -1, 1);
         if (Math.abs(be.getAngle()) < 0.99) {
             return 0;
         }

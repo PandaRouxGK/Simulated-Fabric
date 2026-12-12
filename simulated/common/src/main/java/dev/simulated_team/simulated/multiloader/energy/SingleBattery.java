@@ -18,7 +18,7 @@ public class SingleBattery {
     }
 
     public void setEnergy(final int v) {
-        this.energy = Mth.clamp(v, 0, this.maxEnergy);
+        this.energy = Math.clamp(v, 0, this.maxEnergy);
     }
 
     public int getThroughput() {
@@ -54,7 +54,7 @@ public class SingleBattery {
     }
 
     public void read(final CompoundTag tag) {
-        this.energy = Mth.clamp(tag.getIntOr("Energy", 0), 0, this.maxEnergy);
+        this.energy = Math.clamp(tag.getIntOr("Energy", 0), 0, this.maxEnergy);
     }
 
     public CompoundTag write() {

@@ -34,7 +34,7 @@ public class AugerIndicatorParticleData implements ParticleOptions {
             .apply(i, AugerIndicatorParticleData::new));
 
     // lazy way but its past the maximum number of fields for the composite constructor and i cant be bothered figuring out how to solve it
-    public static final StreamCodec<ByteBuf, AugerIndicatorParticleData> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC.codec());
+    public static final StreamCodec<ByteBuf, AugerIndicatorParticleData> STREAM_CODEC = ByteBufCodecs.fromCodecTrusted(CODEC.codec());
 
     public final int color;
     public final float speed;

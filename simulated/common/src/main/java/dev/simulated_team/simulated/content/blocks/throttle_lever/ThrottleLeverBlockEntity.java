@@ -86,7 +86,7 @@ public class ThrottleLeverBlockEntity extends SmartBlockEntity implements IHaveG
     public void changeState(final boolean back) {
         final int prevState = this.state;
         this.state += back ? -1 : 1;
-        this.state = Mth.clamp(this.state, 0, 15);
+        this.state = Math.clamp(this.state, 0, 15);
         if (prevState != this.state)
             this.lastChange = 15;
         this.sendData();

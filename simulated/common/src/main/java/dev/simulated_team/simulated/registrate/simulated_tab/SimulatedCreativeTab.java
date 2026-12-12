@@ -76,7 +76,7 @@ public class SimulatedCreativeTab {
 				setPlaying(bannerTexture, isHovering);
 			}
 
-			graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, bannerTexture, x, y, w, h);
+			graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, bannerTexture, x, y, w, h);
 
 			Component text = section.title().text();
 			int textWidth = font.width(text);

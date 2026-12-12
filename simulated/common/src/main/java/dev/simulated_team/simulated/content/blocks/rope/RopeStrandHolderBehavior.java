@@ -375,7 +375,7 @@ public class RopeStrandHolderBehavior extends BlockEntityBehaviour {
             }
 
             for (final Vector3d position : points) {
-                level.playSound(null, position.x, position.y, position.z, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 0.5F, 1F);
+                level.playSound(null, position.x, position.y, position.z, com.simibubi.create.foundation.utility.BlockSoundCompat.breakSound(SoundEvents.WOOL).value(), SoundSource.BLOCKS, 0.5F, 1F);
 
                 if (level instanceof final ServerLevel serverLevel) {
                     serverLevel.sendParticles(

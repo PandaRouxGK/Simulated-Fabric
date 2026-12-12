@@ -126,7 +126,7 @@ public class OpticalSensorBlockEntity extends AbstractLaserBlockEntity implement
             if (!filterItem.isEmpty()) {
                 final Fluid fluidInItem = SimFluidService.INSTANCE.getFluidInItem(filterItem);
                 if (fluidInItem != null && !hitFluid.isEmpty()) {
-                    passed = fluidInItem.isSame(hitFluid.getType());
+                    passed = dev.simulated_team.simulated.util.SimFluidCompat.isSame(fluidInItem, hitFluid.getType());
                 } else {
                     passed = !hitBlock.isAir() && this.filter.test(new ItemStack(hitBlock.getBlock()));
                 }
@@ -179,7 +179,8 @@ public class OpticalSensorBlockEntity extends AbstractLaserBlockEntity implement
      */
     public boolean tryApplyDye(final ItemStack item) {
         if (item.getItem() instanceof final DyeItem dyeItem) {
-            final Color color = new Color(item.getOrDefault(net.minecraft.core.component.DataComponents.DYE, net.minecraft.world.item.DyeColor.WHITE).getTextColor());
+            final Color color = new Color(dev.simulated_team.simulated.util.SimDyeColors.textColor(
+                    item.getOrDefault(net.minecraft.core.component.DataComponents.DYE, net.minecraft.world.item.DyeColor.WHITE)));
             
             // color is grayscale
             if (color.getRed() == color.getGreen() && color.getGreen() == color.getBlue()) {

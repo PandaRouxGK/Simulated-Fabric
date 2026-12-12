@@ -73,7 +73,7 @@ public class DockingConnectorPair extends MagnetPair<DockingConnectorBlockEntity
             SimAdvancements.A_CALCULATED_CONNECTION.awardToNearby(dock1.getBlockPos(), this.level, 16f);
             SimAdvancements.A_CALCULATED_CONNECTION.awardToNearby(dock2.getBlockPos(), this.level, 16f);
         } else {
-            this.level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.NETHERITE_BLOCK_FALL, SoundSource.BLOCKS, 0.25f, 0.75f);
+            this.level.playSound(null, pos.x, pos.y, pos.z, com.simibubi.create.foundation.utility.BlockSoundCompat.fallSound(SoundEvents.NETHERITE_BLOCK).value(), SoundSource.BLOCKS, 0.25f, 0.75f);
         }
     }
 

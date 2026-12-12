@@ -75,7 +75,7 @@ public final class PhysicsStaffItemRenderer extends NativeAnimatedItemRenderer {
         for(int side=0;side<2;side++){pose.pushPose();pose.rotate(Axis.YP.rotationDegrees(side*180));pose.translate(-3/16.0,0,0);pose.rotate(Axis.ZP.rotationDegrees(open*20));draw(state,"sigma",pose);pose.popPose();}
         pose.translate(0,6/16.0,0);state.focusId=FOCUS_ID;state.focus=pose.last().pose().transformPosition(new Vector3f());
         if(display.firstPerson()&&handler.getDragSession()!=null)handler.lastCubeOrientation.set(handler.getDragSession().dragOrientation());
-        cube=Mth.clamp(Mth.lerp(cube,-.05f,1),0,1)*.8f;
+        cube=Math.clamp(Mth.lerp(cube,-.05f,1),0,1)*.8f;
         if(cube>1E-6f) {
             pose.scale(cube,cube,cube);glowing(state,"inner_cube",pose,SimRenderTypes.itemGlowingSolid(false),0xF000F0);
             if(display.firstPerson())state.cubes.put(state.draws.getLast(),new Cube(handler.lastCubeOrientation,cube));

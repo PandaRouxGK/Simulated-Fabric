@@ -1,7 +1,6 @@
 package dev.simulated_team.simulated.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -15,6 +14,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -28,7 +29,7 @@ public class SimCommand {
 
         if(FabricLoader.getInstance().isDevelopmentEnvironment()) {
             cmd.then(Commands.literal("debugthing")
-                    .requires(command -> Commands.LEVEL_GAMEMASTERS.check(command.permissions()))
+                    .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                     .then(Commands.literal("start")
                             .then(Commands.argument("steps", IntegerArgumentType.integer()).executes(SimDebugThingCommands::start)))
                     .then(Commands.literal("stop").executes(SimDebugThingCommands::stop))
@@ -37,13 +38,13 @@ public class SimCommand {
         }
 
         cmd.then(Commands.literal("lock")
-                .requires(command -> Commands.LEVEL_GAMEMASTERS.check(command.permissions()))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Commands.argument("sub_levels", SubLevelArgumentType.subLevels())
                         .executes(ctx -> lockSubLevels(ctx, true))
-                        .then(Commands.argument("locked", BoolArgumentType.bool())
+                        .then(Commands.argument("locked", net.minecraft.commands.arguments.BooleanArgument.bool())
                                 .executes(ctx -> lockSubLevels(ctx, false)))));
         cmd.then(Commands.literal("glue")
-                .requires(command -> Commands.LEVEL_GAMEMASTERS.check(command.permissions()))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Commands.argument("from", BlockPosArgument.blockPos())
                         .then(Commands.argument("to", BlockPosArgument.blockPos())
                                 .executes(SimCommand::glueArea))));
@@ -74,7 +75,7 @@ public class SimCommand {
                 updated++;
             } else {
                 boolean isLocked = handler.isLocked(subLevel);
-                boolean shouldLock = BoolArgumentType.getBool(ctx, "locked");
+                boolean shouldLock = net.minecraft.commands.arguments.BooleanArgument.getBool(ctx, "locked");
                 if(shouldLock != isLocked) {
                     handler.toggleLock(subLevel.getUniqueId());
                     updated++;

@@ -135,19 +135,19 @@ public class PhysicsAssemblerGUIHandler extends BlockHoldInteraction {
 
         ps.translate(10, -height / 2);
 
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SimGUITextures.ASSEMBLER_TRACK_START.location, 0, 0, 0, 0, 14, 6, 32, 32);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, SimGUITextures.ASSEMBLER_TRACK_START.location, 0, 0, 0, 0, 14, 6, 32, 32);
         ps.translate(0, 6);
 
         for (int c = 0; c < 6; c++) {
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SimGUITextures.ASSEMBLER_TRACK_MIDDLE.location, 0, 0, 0, 7, 14, 10, 32, 32);
+            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, SimGUITextures.ASSEMBLER_TRACK_MIDDLE.location, 0, 0, 0, 7, 14, 10, 32, 32);
             ps.translate(0, 10);
         }
 
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SimGUITextures.ASSEMBLER_TRACK_END.location, 0, 0, 0, 18, 14, 6, 32, 32);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, SimGUITextures.ASSEMBLER_TRACK_END.location, 0, 0, 0, 18, 14, 6, 32, 32);
 
         final float value = Mth.lerp(AnimationTickHolder.getPartialTicks(), lastAnimatedValue, animatedValue);
         ps.translate(-2, -12 - (51 * value));
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SimGUITextures.ASSEMBLER_TRACK_MIDDLE.location, 0, 0, 14, 0, 18, 14, 32, 32);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, SimGUITextures.ASSEMBLER_TRACK_MIDDLE.location, 0, 0, 14, 0, 18, 14, 32, 32);
 
         ps.popMatrix();
     }

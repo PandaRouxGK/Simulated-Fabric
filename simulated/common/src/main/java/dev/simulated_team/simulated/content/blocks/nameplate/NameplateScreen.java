@@ -8,9 +8,9 @@ import foundry.veil.api.network.VeilPacketManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.font.TextFieldHelper;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,7 +23,7 @@ public class NameplateScreen extends Screen {
    private String message;
    private int frame;
    @Nullable
-   private TextFieldHelper nameField;
+   private EditBox nameField;
 
    private Button button;
 
@@ -45,11 +45,14 @@ public class NameplateScreen extends Screen {
               200,
               20).build());
 
-      this.nameField = new TextFieldHelper(() -> this.message,
-              this::setMessage,
-              TextFieldHelper.createClipboardGetter(this.minecraft),
-              TextFieldHelper.createClipboardSetter(this.minecraft),
-              (string) -> this.minecraft.font.width(string) <= MAX_WIDTH);
+      // 26.4 removes TextFieldHelper; EditBox owns the cursor, selection and clipboard.
+      this.nameField = new EditBox(this.font, this.width / 2 - MAX_WIDTH / 2, this.height / 2 - 34,
+              MAX_WIDTH, 12, Component.empty());
+      this.nameField.setBordered(false);
+      this.nameField.setTextColor(0xff000000 | this.be.getDarkColor(this.be.getTextColor()));
+      this.nameField.setValue(this.message == null ? "" : this.message);
+      this.nameField.setResponder(this::setMessage);
+      this.addRenderableWidget(this.nameField);
    }
 
    private void setMessage(final String s) {
@@ -87,13 +90,16 @@ public class NameplateScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(final GuiGraphicsExtractor gui, final int pMouseX, final int pMouseY, final float pPartialTick) {
+   public void extractRenderState(final GuiGraphicsExtractor gui) {
+        final int pMouseX = gui.mouseX();
+        final int pMouseY = gui.mouseY();
+        final float pPartialTick = gui.partialTicks();
       gui.centeredText(this.font, this.title, this.width / 2, 40, 0xffffffff);
 
       this.renderSign(gui);
 
       // The native Screen wrapper extracts the background before this content.
-      this.button.extractRenderState(gui, pMouseX, pMouseY, pPartialTick);
+      this.button.extractRenderState(gui);
    }
 
    @Override
@@ -121,14 +127,14 @@ public class NameplateScreen extends Screen {
       ps.scale(sy, sy);
       ps.translate(8.0f - 16.0f * 4, 5.7f);
 
-      gui.blit(RenderPipelines.GUI_TEXTURED, Simulated.path("textures/block/nameplate/" + color + "_nameplate.png"), -8, -8, 0.0F, 12, 16, 10, 32, 32);
+      gui.blit(GuiPipeline.TEXTURED, Simulated.path("textures/block/nameplate/" + color + "_nameplate.png"), -8, -8, 0.0F, 12, 16, 10, 32, 32);
 
       for (int i = 0; i < 6; i++) {
          ps.translate(16.0f, 0.0f);
-         gui.blit(RenderPipelines.GUI_TEXTURED, Simulated.path("textures/block/nameplate/" + color + "_nameplate.png"), -8, -8,  8, 12, 16, 10, 32, 32);
+         gui.blit(GuiPipeline.TEXTURED, Simulated.path("textures/block/nameplate/" + color + "_nameplate.png"), -8, -8,  8, 12, 16, 10, 32, 32);
       }
       ps.translate(16.0f, 0.0f);
-      gui.blit(RenderPipelines.GUI_TEXTURED, Simulated.path("textures/block/nameplate/" + color + "_nameplate.png"), -8, -8, 16, 12, 16, 10, 32, 32);
+      gui.blit(GuiPipeline.TEXTURED, Simulated.path("textures/block/nameplate/" + color + "_nameplate.png"), -8, -8, 16, 12, 16, 10, 32, 32);
 
       ps.popMatrix();
    }
@@ -157,48 +163,8 @@ public class NameplateScreen extends Screen {
    }
 
    private void renderSignText(final GuiGraphicsExtractor pGuiGraphics) {
-      final int lineHeight = 8;
-      // Extraction preserves draw order; text follows the sign background.
-
-      final int color = 0xff000000 | this.be.getDarkColor(this.be.getTextColor());
-
-      final boolean cursorFlash = this.frame / 6 % 2 == 0;
-      final int cursorPos = this.nameField.getCursorPos();
-      final int selectionPos = this.nameField.getSelectionPos();
-
-      if (this.message != null) {
-         if (this.font.isBidirectional()) {
-             this.message = this.font.bidirectionalShaping(this.message);
-         }
-
-         final int w = -this.font.width(this.message) / 2;
-         pGuiGraphics.text(this.font, this.message, w, 0, color, false);
-         if (cursorPos >= 0 && cursorFlash) {
-            final int l1 = this.font.width(this.message.substring(0, Math.max(Math.min(cursorPos, this.message.length()), 0)));
-            final int i2 = l1 - this.font.width(this.message) / 2;
-            if (cursorPos >= this.message.length()) {
-               pGuiGraphics.text(this.font, "_", i2, 0, color, false);
-            }
-         }
-      }
-
-      if (this.message != null && cursorPos >= 0) {
-         final int width = this.font.width(this.message.substring(0, Math.max(Math.min(cursorPos, this.message.length()), 0)));
-         final int cen = width - this.font.width(this.message) / 2;
-         if (cursorFlash && cursorPos < this.message.length()) {
-            pGuiGraphics.fill(cen, -1, cen + 1, lineHeight, -16777216 | color);
-         }
-
-         if (selectionPos != cursorPos) {
-            final int min = Math.min(cursorPos, selectionPos);
-            final int max = Math.max(cursorPos, selectionPos);
-            final int minWidth = this.font.width(this.message.substring(0, min)) - this.font.width(this.message) / 2;
-            final int maxWith = this.font.width(this.message.substring(0, max)) - this.font.width(this.message) / 2;
-            final int selMin = Math.min(minWidth, maxWith);
-            final int selMax = Math.max(minWidth, maxWith);
-            pGuiGraphics.textHighlight(selMin, -1, selMax, lineHeight, false);
-         }
-      }
+      // 26.4 removes TextFieldHelper, so the EditBox field extracts its own text, cursor and selection.
+      this.frame++;
    }
 
    private void onDone() {

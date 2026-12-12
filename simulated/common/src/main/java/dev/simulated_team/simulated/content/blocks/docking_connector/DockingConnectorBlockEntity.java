@@ -249,12 +249,12 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
         final double physicsTime = this.feet.getValue((float) partialPhysicsTick);
 
 
-        double lerpFactor = Mth.clamp(physicsTime * physicsTime, 0.0, 1.0);
+        double lerpFactor = Math.clamp(physicsTime * physicsTime, 0.0, 1.0);
 
         if (isLocked)
             lerpFactor = 1;
 
-        final double rotationLerpFactor = Mth.clamp(lerpFactor * 2.0, 0.0, 1.0);
+        final double rotationLerpFactor = Math.clamp(lerpFactor * 2.0, 0.0, 1.0);
         if (this.constraintHandle != null)
             this.constraintHandle.remove();
 
@@ -602,7 +602,7 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
             final double physicsTime = connector.feet.getValue((float) partialPhysicsTick);
 
 
-            final double lerpFactor = Mth.clamp(physicsTime * physicsTime, 0.0, 1.0);
+            final double lerpFactor = Math.clamp(physicsTime * physicsTime, 0.0, 1.0);
 
             this.step(container, connector, lerpFactor);
         }
@@ -620,7 +620,7 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
                 final Vector3d otherAnchorPos = JOMLConversion.toJOML(other.getTipPosition());
 
 
-                final double rotationLerpFactor = Mth.clamp(lerpFactor * 2.0, 0.0, 1.0);
+                final double rotationLerpFactor = Math.clamp(lerpFactor * 2.0, 0.0, 1.0);
                 if (connector.constraintHandle != null)
                     connector.constraintHandle.remove();
 

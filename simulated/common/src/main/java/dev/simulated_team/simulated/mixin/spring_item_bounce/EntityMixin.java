@@ -44,7 +44,7 @@ public abstract class EntityMixin {
     }
 
     @Inject(method = "checkFallDamage", at = @At(value = "HEAD"))
-    private void simulated$bouncyItemAdvancement(final double d, final boolean onGround, final BlockState blockState, final BlockPos blockPos,
+    private void simulated$bouncyItemAdvancement(final boolean onGround, final BlockState blockState, final BlockPos blockPos,
                                                  final CallbackInfo ci) {
         if (onGround && ((Entity)(Object)this) instanceof final ItemEntity item) {
             final Float bounce = item.getItem().get(SimDataComponents.BOUNCINESS);

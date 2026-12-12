@@ -51,7 +51,8 @@ public final class SimBlockEntityCodecs {
     public static AssemblyException readAssemblyException(final net.minecraft.world.level.storage.ValueInput input) {
         final var tag = new net.minecraft.nbt.CompoundTag();
         input.read("LastException", net.minecraft.nbt.CompoundTag.CODEC).ifPresent(error -> tag.put("LastException", error));
-        return AssemblyException.read(tag, input.lookup());
+        return AssemblyException.read(tag, net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(
+                net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
     }
 
 

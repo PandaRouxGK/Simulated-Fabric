@@ -11,7 +11,10 @@ import java.util.Collection;
 
 /** Original Catnip panel layout/lifecycle on native Minecraft screen extraction. See bundled MIT license. */
 public abstract class NativePanelScreen extends Screen {
+    private final java.util.List<Renderable> extraRenderables = new java.util.ArrayList<>();
     protected int windowWidth, windowHeight, windowXOffset, windowYOffset, guiLeft, guiTop;
+    /** 26.4 keeps only widget renderables in Screen, so plain decoration is extracted here after the screen body. */
+    protected <T extends Renderable> T addRenderableOnly(T renderable) { extraRenderables.add(renderable); return renderable; }
     protected NativePanelScreen(Component title) { super(title); }
     protected NativePanelScreen() { this(Component.empty()); }
     protected void setWindowSize(int width, int height) { windowWidth = width; windowHeight = height; }
@@ -35,14 +38,17 @@ public abstract class NativePanelScreen extends Screen {
     }
     protected void removeWidgets(GuiEventListener... widgets) { for (final var widget : widgets) removeWidget(widget); }
     protected void removeWidgets(Collection<? extends GuiEventListener> widgets) { widgets.forEach(this::removeWidget); }
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+        float partial = graphics.partialTicks();
         partial = net.createmod.catnip.animation.AnimationTickHolder.getPartialTicksUI();
         graphics.pose().pushMatrix();
         try {
             prepareFrame();
             renderWindowBackground(graphics, mouseX, mouseY, partial);
             renderWindow(graphics, mouseX, mouseY, partial);
-            super.extractRenderState(graphics, mouseX, mouseY, partial);
+            super.extractRenderState(graphics);
+            for (final Renderable renderable : extraRenderables) renderable.extractRenderState(graphics);
             renderWindowForeground(graphics, mouseX, mouseY, partial);
             endFrame();
         } finally { graphics.pose().popMatrix(); }

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.*;
 import foundry.veil.api.client.render.gpu.*;
 import foundry.veil.api.client.render.vertex.VertexArray;
@@ -39,7 +40,7 @@ public final class NativeEndSeaPass implements AutoCloseable {
                     .withVertexShader(path("native/end_sea_spread")).withFragmentShader(path("native/end_sea_spread"))
                     .withBindGroupLayout(bindings).withPrimitiveTopology(PrimitiveTopology.TRIANGLES).withCull(false)
                     .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS,true))
-                    .withColorTargetState(new ColorTargetState(Optional.empty(),GpuFormat.RGBA8_UNORM,ColorTargetState.WRITE_ALL)).build(),sources,Runnable::run);
+                    .withColorTargetState(new ColorTargetState(Optional.empty(),ColorTargetState.WRITE_ALL)).build(),sources,Runnable::run);
         }
         var encoder=RenderSystem.getDevice().createCommandEncoder();
         try(var lease=spread.retain()) {
@@ -58,13 +59,13 @@ public final class NativeEndSeaPass implements AutoCloseable {
         var program=layers.computeIfAbsent(target.color(0).texture().getFormat(), format -> createWorld(format,false));
         program.setTexture("ShadowDepthSampler",shadows.depth().view(),clamp);
         program.setTexture("ShadowStrengthSampler",shadows.color(0).view(),clamp);
-        program.setTexture("SkySampler",Minecraft.getInstance().getTextureManager().getTexture(AbstractEndPortalRenderer.END_PORTAL_LOCATION).getTextureView(),repeat);
+        program.setTexture("SkySampler",Minecraft.getInstance().getTextureManager().getTexture(AbstractEndPortalRenderer.END_PORTAL_LOCATION).textureView(),repeat);
         draw(target,projection,view,cameraY,startY,radius,mesh,program);
     }
     public void cracks(GpuFramebuffer target, Matrix4fc projection, Matrix4fc view, VertexArray.Draw mesh) {
         var program=cracks.computeIfAbsent(target.color(0).texture().getFormat(),format -> createWorld(format,true));
         var texture=Minecraft.getInstance().getTextureManager().getTexture(path("textures/effects/cracks.png"));
-        program.setTexture("Sampler0",texture.getTextureView(),clamp);
+        program.setTexture("Sampler0",texture.textureView(),clamp);
         draw(target,projection,view,0,0,0,mesh,program);
     }
     private void draw(GpuFramebuffer target, Matrix4fc projection, Matrix4fc view, float cameraY, float startY,
@@ -90,7 +91,7 @@ public final class NativeEndSeaPass implements AutoCloseable {
                 .withVertexBinding(0,crack?DefaultVertexFormat.POSITION_TEX_COLOR:DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS).withCull(false)
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL,crack))
-                .withColorTargetState(new ColorTargetState(crack?Optional.empty():Optional.of(additive),format,ColorTargetState.WRITE_ALL)).build();
+                .withColorTargetState(new ColorTargetState(crack?Optional.empty():Optional.of(additive),ColorTargetState.WRITE_ALL)).build();
         var program=new GpuShaderProgram(RenderSystem.getDevice(),definition,sources,Runnable::run);
         try { program.createUniformBlock("EndSeaTransforms",TRANSFORMS);return program; }
         catch(RuntimeException|Error failure){program.close();throw failure;}

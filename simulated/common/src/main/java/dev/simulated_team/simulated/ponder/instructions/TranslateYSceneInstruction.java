@@ -42,7 +42,7 @@ public class TranslateYSceneInstruction extends TickingInstruction {
     public void tick(final PonderScene scene) {
         super.tick(scene);
         this.progress++;
-        float percentage = Mth.clamp((float) this.progress / this.ticks, 0, 1);
+        float percentage = Math.clamp((float) this.progress / this.ticks, 0, 1);
         percentage = this.smoothing.apply(percentage);
         final float currentScale = (this.yOffset - this.oldY) * percentage + this.oldY;
         ((PonderSceneExtension) scene).simulated$setYOffset(currentScale);

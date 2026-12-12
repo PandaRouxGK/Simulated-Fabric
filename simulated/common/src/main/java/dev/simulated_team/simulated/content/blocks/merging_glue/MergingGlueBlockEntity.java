@@ -143,9 +143,9 @@ public class MergingGlueBlockEntity extends SmartBlockEntity implements BlockEnt
         final double partialPhysicsTick = physicsSystem.getPartialPhysicsTick();
         final double physicsTime = this.ageTicks + partialPhysicsTick;
 
-        final double lerpFactor = Mth.clamp(Math.pow(physicsTime / DURATION, 5.0), 0.0, 1.0);
+        final double lerpFactor = Math.clamp(Math.pow(physicsTime / DURATION, 5.0), 0.0, 1.0);
 
-        final double rotationLerpFactor = Mth.clamp(lerpFactor * 2.0, 0.0, 1.0);
+        final double rotationLerpFactor = Math.clamp(lerpFactor * 2.0, 0.0, 1.0);
 
         this.removeConstraint();
 

@@ -116,7 +116,7 @@ public class RedstoneAccumulatorBlockEntity extends SmartBlockEntity implements 
 
     public void setOutputSignal(final int output){
         boolean update = output != this.outputSignal;
-        this.outputSignal = Mth.clamp(output, 0, 15);
+        this.outputSignal = Math.clamp(output, 0, 15);
         if (update) {
             this.updateFacingBlock(this.getBlockState().getBlock(), this.level);
         }

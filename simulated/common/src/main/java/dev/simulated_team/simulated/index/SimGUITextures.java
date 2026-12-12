@@ -132,7 +132,7 @@ public enum SimGUITextures implements ScreenElement {
     }
 
     public void render(final GuiGraphicsExtractor graphics, final int x, final int y, final int width, final int height, final int argb) {
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, this.location,
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, this.location,
                 x, y, this.startX, this.startY, width, height, this.texWidth, this.texHeight, argb);
     }
 }

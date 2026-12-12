@@ -79,7 +79,7 @@ public class SimSoundEvents {
 
         AUGER_SHAFT_ENCASING = REGISTRY.create("block.auger_shaft.encase", definition -> definition
                 .subtitle("Encasing Auger Shaft")
-                .addEventVariant(SoundEvents.NETHERITE_BLOCK_HIT)),
+                .addEventVariant(com.simibubi.create.foundation.utility.BlockSoundCompat.hitSound(SoundEvents.NETHERITE_BLOCK).value())),
 
         // Item Sounds
 
@@ -93,7 +93,7 @@ public class SimSoundEvents {
 
         HONEY_ADDED = REGISTRY.create("item.honey_glue.use", SoundSource.PLAYERS, definition -> definition
                 .subtitle("Honey squishes")
-                .addEventVariant(SoundEvents.HONEY_BLOCK_PLACE)),
+                .addEventVariant(com.simibubi.create.foundation.utility.BlockSoundCompat.placeSound(SoundEvents.HONEY_BLOCK).value())),
 
         STAFF_IDLE = REGISTRY.create("item.physics_staff.idle", SoundSource.PLAYERS, definition -> definition
                 .addFileVariant("item/physics_staff/idle")),

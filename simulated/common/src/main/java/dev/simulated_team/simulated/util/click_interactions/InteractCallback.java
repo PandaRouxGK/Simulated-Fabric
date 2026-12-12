@@ -96,7 +96,7 @@ public interface InteractCallback {
             if (this.mouse) {
                 return mapping.matches(com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(this.key));
             } else {
-                return mapping.matches(new net.minecraft.client.input.KeyEvent(this.key,this.scanCode,0));
+                return mapping.matches(new net.minecraft.client.input.KeyEvent(this.key,this.scanCode,0,false));
             }
         }
     }

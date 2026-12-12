@@ -134,7 +134,7 @@ public class ModulatingLinkedReceiverScreen extends NativePanelScreen {
 
         final SimGUITextures sprite = SimGUITextures.MODULATINGLINK_POWERED_LANE;
 
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, sprite.location,
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, sprite.location,
                 x + bandStart + 1, y + 25, sprite.startX, sprite.startY, minPos - bandStart, sprite.height, sprite.texWidth, sprite.texHeight);
         dev.simulated_team.simulated.fabric.client.gui.NativeGuiQuads.texturedHorizontalGradient(graphics, sprite.location,
                 x + minPos, y + 25, x + maxPos, y + 25 + sprite.height,

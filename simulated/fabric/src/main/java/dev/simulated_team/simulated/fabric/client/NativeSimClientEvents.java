@@ -23,8 +23,8 @@ public final class NativeSimClientEvents {
         SimKeys.registerTo(KeyMappingHelper::registerKeyMapping);
         ClientTickEvents.START_CLIENT_TICK.register(SimulatedCommonClientEvents::preClientTick);
         ClientTickEvents.END_CLIENT_TICK.register(SimulatedCommonClientEvents::postClientTick);
-        HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES,Identifier.parse("simulated:hold_overlays"),(gui,delta)->
-                SimulatedCommonClientEvents.renderOverlays(gui,delta.getGameTimeDeltaPartialTick(false)));
+        HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES,Identifier.parse("simulated:hold_overlays"),gui->
+                SimulatedCommonClientEvents.renderOverlays(gui,gui.partialTicks()));
         ItemTooltipCallback.EVENT.register((stack,context,flag,lines)->SimulatedCommonClientEvents.appendTooltip(stack,flag,Minecraft.getInstance().player,lines));
         UseBlockCallback.EVENT.register((player,level,hand,hit)->{
             if(!level.isClientSide())return InteractionResult.PASS;

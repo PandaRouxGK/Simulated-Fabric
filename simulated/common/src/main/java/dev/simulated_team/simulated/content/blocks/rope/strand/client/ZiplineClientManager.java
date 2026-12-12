@@ -279,7 +279,7 @@ public class ZiplineClientManager implements InteractCallback {
                     .sub(pointA);
 
             double along = point.dot(normalizedDiff);
-            along = Mth.clamp(along, 0, diff.length());
+            along = Math.clamp(along, 0, diff.length());
 
             point.set(pointA).fma(along, normalizedDiff);
 
@@ -313,7 +313,7 @@ public class ZiplineClientManager implements InteractCallback {
         final Component component = Component.translatable("mount.onboard", mc.options.keyShift.getTranslatedKeyMessage());
         mc.player.sendOverlayMessage(component);
         mc.getSoundManager()
-                .play(SimpleSoundInstance.forUI(SoundEvents.WOOL_HIT, 1f, 0.5f));
+                .play(SimpleSoundInstance.forUI(com.simibubi.create.foundation.utility.BlockSoundCompat.hitSound(SoundEvents.WOOL), 1f, 0.5f));
         ridingRope = rope;
         mc.player.getAbilities().flying = false;
         mc.player.stopFallFlying();
@@ -327,7 +327,7 @@ public class ZiplineClientManager implements InteractCallback {
         ridingRope = null;
         Minecraft.getInstance()
                 .getSoundManager()
-                .play(SimpleSoundInstance.forUI(SoundEvents.WOOL_HIT, 0.75f, 0.35f));
+                .play(SimpleSoundInstance.forUI(com.simibubi.create.foundation.utility.BlockSoundCompat.hitSound(SoundEvents.WOOL), 0.75f, 0.35f));
     }
 
     @Override

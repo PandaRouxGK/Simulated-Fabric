@@ -144,7 +144,7 @@ public class LinkedTypewriterInteractionHandler {
                 }
 
                 for (final KeyMapping control : LinkedControllerClientHandler.controls(Minecraft.getInstance())) {
-                    if (control.matches(new KeyEvent(key,scanCode,modifiers))) {
+                    if (control.matches(new KeyEvent(key,scanCode,modifiers, false))) {
                         control.consumeClick();
                         control.setDown(false);
                         break;
@@ -160,7 +160,7 @@ public class LinkedTypewriterInteractionHandler {
 
     public static void preventPress(final int key, final int scanCode) {
         for (final KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
-            if (mapping.matches(new KeyEvent(key,scanCode,0))) {
+            if (mapping.matches(new KeyEvent(key,scanCode,0, false))) {
                 // TODO: there might be a better, more robust way to prevent keystrokes from propagating
                 mapping.consumeClick();
                 mapping.setDown(false);

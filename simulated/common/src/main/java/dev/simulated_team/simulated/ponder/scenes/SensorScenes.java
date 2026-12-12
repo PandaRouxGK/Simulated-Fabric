@@ -545,7 +545,7 @@ public class SensorScenes {
         scene.idle(50);
 
         scene.overlay().showControls(util.vector().topOf(laserPointerPos), Pointing.DOWN, 20).withItem(dye);
-        world.modifyBlockEntityNBT(laserPointer, LaserPointerBlockEntity.class, nbt -> nbt.putInt("LaserColor", net.minecraft.world.item.DyeColor.RED.getTextColor()));
+        world.modifyBlockEntityNBT(laserPointer, LaserPointerBlockEntity.class, nbt -> nbt.putInt("LaserColor", dev.simulated_team.simulated.util.SimDyeColors.textColor(net.minecraft.world.item.DyeColor.RED)));
 
         world.toggleRedstonePower(laserSensor);
         laserSetRedstone(6, world, laserNixiePos, laserRedstonePos);

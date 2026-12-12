@@ -49,7 +49,7 @@ public record EndSeaPhysics(Identifier dimension, Optional<Integer> priority,
     ).apply(instance, EndSeaPhysics::new));
 
     public static final StreamCodec<ByteBuf, EndSeaPhysics> STREAM_CODEC =
-            ByteBufCodecs.fromCodec(CODEC);
+            ByteBufCodecs.fromCodecTrusted(CODEC);
 
     public void physicsTick(final double substepTimeStep, final ServerLevel level) {
         final BoundingBox3dc bounds = new BoundingBox3d(-30_000_000, -10_000, -30_000_000, 30_000_000, 10_000, 30_000_000);

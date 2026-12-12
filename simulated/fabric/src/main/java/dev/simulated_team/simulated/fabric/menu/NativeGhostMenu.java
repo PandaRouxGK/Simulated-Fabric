@@ -42,7 +42,7 @@ public class NativeGhostMenu<T> extends AbstractContainerMenu {
             }
         }
         for (int i = 0; i < samples; i++) {
-            this.addSlot(new Slot(this.ghostInventory, i, sampleX + i * 18, sampleY) {
+            this.addSlot(new Slot(this.ghostInventory, i, sampleX + i * 18, sampleY, Slot.Section.CONTAINER) {
                 @Override public boolean isFake() { return true; }
                 @Override public boolean mayPickup(Player player) { return false; }
                 @Override public boolean mayPlace(ItemStack stack) { return false; }
@@ -52,7 +52,7 @@ public class NativeGhostMenu<T> extends AbstractContainerMenu {
     }
 
     private Slot playerSlot(int index, int x, int y) {
-        return new Slot(this.playerInventory, index, x, y) {
+        return new Slot(this.playerInventory, index, x, y, index < 9 ? Slot.Section.HOTBAR : Slot.Section.INVENTORY) {
             @Override public boolean isActive() { return NativeGhostMenu.this.slotsActive; }
         };
     }

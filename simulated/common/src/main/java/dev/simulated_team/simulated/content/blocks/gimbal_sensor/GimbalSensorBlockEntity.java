@@ -441,7 +441,7 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
         }
 
         public void setValue(int value) {
-            value = Mth.clamp(value, this.min, this.max);
+            value = Math.clamp(value, this.min, this.max);
             if (value == this.getValue())
                 return;
             if (this.isPrimaryAxis())

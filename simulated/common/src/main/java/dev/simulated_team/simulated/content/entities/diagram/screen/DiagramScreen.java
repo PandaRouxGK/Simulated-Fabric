@@ -132,7 +132,7 @@ public class DiagramScreen extends NativePanelScreen {
         screen.updateViewportOrientation();
 
         minecraft.setScreenAndShow(screen);
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 1.0f));
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.VILLAGER_WORK_CARTOGRAPHER), 1.0f, 1.0F));
     }
 
     private void updateViewportOrientation() {
@@ -195,7 +195,7 @@ public class DiagramScreen extends NativePanelScreen {
 
         final DiagramButton forceButton = new DiagramButton(SimGUITextures.DIAGRAM_ICON_FORCES, diagramX + 9, diagramY + 9, Component.empty(), () -> {
             this.paperVisible = !this.paperVisible;
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F, 1.0F));
         }).setDiagramTooltip(() -> SimLang.translate("contraption_diagram.toggle_paper").component());
 
         this.mergeButton = new DiagramButton(this.getMergeIcon(), diagramX + 9, diagramY + 9 + 20, Component.empty(), () -> {
@@ -259,8 +259,8 @@ public class DiagramScreen extends NativePanelScreen {
         }
 
         this.config.setYaw(this.config.yaw() + yawSteps * 90.0f);
-        this.config.setPitch(Mth.clamp(this.config.pitch() + pitchSteps * 90.0f, -90.0f, 90.0f));
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 1.0f));
+        this.config.setPitch(Math.clamp(this.config.pitch() + pitchSteps * 90.0f, -90.0f, 90.0f));
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.VILLAGER_WORK_CARTOGRAPHER), 1.0f, 1.0F));
 
         this.updateViewportOrientation();
         this.setConfigDirty();
@@ -498,7 +498,7 @@ public class DiagramScreen extends NativePanelScreen {
             if (this.pointsWithinNote(MAGNIFYING_MAX, MAGNIFYING_MIN)) {
                 this.note.handleInternalUpdate(MAGNIFYING_MAX, MAGNIFYING_MIN);
 
-                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 1.0f));
+                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.VILLAGER_WORK_CARTOGRAPHER), 1.0f, 1.0F));
             }
 
             return;
@@ -521,7 +521,7 @@ public class DiagramScreen extends NativePanelScreen {
         this.setConfigDirty();
         this.magnifying = false;
 
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 1.0f));
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.VILLAGER_WORK_CARTOGRAPHER), 1.0f, 1.0F));
     }
 
     /**
@@ -549,13 +549,15 @@ public class DiagramScreen extends NativePanelScreen {
             return;
         }
 
-        this.note.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        this.note.extractRenderState(graphics);
         this.renderContents(this.subLevel, partialTicks);
 
         // genuinely how can this be null they are assigned values in the constructor
         if (this.turnDownButton != null && this.turnUpButton != null) {
-            this.turnDownButton.visible = this.turnDownButton.active = this.config.pitch() < 45.0f;
-            this.turnUpButton.visible = this.turnUpButton.active = this.config.pitch() > -45.0f;
+            this.turnDownButton.active = this.config.pitch() < 45.0f;
+            this.turnDownButton.setVisible(this.turnDownButton.active);
+            this.turnUpButton.active = this.config.pitch() > -45.0f;
+            this.turnUpButton.setVisible(this.turnUpButton.active);
         }
 
         ps.pushMatrix();
@@ -577,7 +579,7 @@ public class DiagramScreen extends NativePanelScreen {
         ps.popMatrix();
 
         for (final DiagramForceGroupToggle widget : this.forceToggleWidgets) {
-            widget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            widget.extractRenderState(graphics);
         }
 
         // Render diagram
@@ -847,7 +849,7 @@ public class DiagramScreen extends NativePanelScreen {
         final boolean drawArrow = originCoords.distanceSquared(resultCoords) > MIN_ARROW_SIZE_PX * MIN_ARROW_SIZE_PX;
 
         double distanceAlongLine = mousePos.sub(originCoords, new Vector2d()).dot(arrowDir);
-        distanceAlongLine = Mth.clamp(distanceAlongLine, 0.0, arrowLength);
+        distanceAlongLine = Math.clamp(distanceAlongLine, 0.0, arrowLength);
 
         final boolean displayTooltip = new Vector2d(originCoords).fma(distanceAlongLine, arrowDir).distance(mousePos) < 5.0;
         if (displayTooltip) {
@@ -1014,8 +1016,11 @@ public class DiagramScreen extends NativePanelScreen {
     public record GreebleRenderable(int x, int y, int width, int height, Identifier texture,
                                     Greeble.TextureSlice slice) implements Renderable {
         @Override
-        public void extractRenderState(final GuiGraphicsExtractor guiGraphics, final int i, final int i1, final float v) {
-            guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, this.texture, this.x, this.y, this.slice.x(), this.slice.y(), this.slice.width(), this.slice.height(), this.width, this.height);
+        public void extractRenderState(final GuiGraphicsExtractor guiGraphics) {
+        final int i = guiGraphics.mouseX();
+        final int i1 = guiGraphics.mouseY();
+        final float v = guiGraphics.partialTicks();
+            guiGraphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, this.texture, this.x, this.y, this.slice.x(), this.slice.y(), this.slice.width(), this.slice.height(), this.width, this.height);
         }
     }
 }

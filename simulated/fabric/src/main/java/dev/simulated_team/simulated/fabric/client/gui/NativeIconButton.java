@@ -6,7 +6,7 @@ import dev.simulated_team.simulated.index.SimIcons;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 
 /** Original atlas button with native event dispatch and inherited narration/tooltips. */
@@ -26,7 +26,7 @@ public class NativeIconButton extends NativePanelWidget {
         return true;
     }
     @Override protected void doRender(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partial) {
-        final var background = !active ? ScheduleTextures.BUTTON_DISABLED : isHoveredOrFocused()
+        final var background = !active ? ScheduleTextures.BUTTON_DISABLED : (isHovered() || isFocused())
                 ? pressed ? ScheduleTextures.BUTTON_DOWN : ScheduleTextures.BUTTON_HOVER
                 : green ? ScheduleTextures.BUTTON_GREEN : ScheduleTextures.BUTTON;
         background.render(gui, getX(), getY());
@@ -34,7 +34,7 @@ public class NativeIconButton extends NativePanelWidget {
     }
     public static void renderIcon(AllIcons icon, GuiGraphicsExtractor gui, int x, int y, int color) {
         if (icon instanceof SimIcons custom) custom.render(gui, x, y, color);
-        else gui.blit(RenderPipelines.GUI_TEXTURED, AllIcons.ICON_ATLAS,
+        else gui.blit(GuiPipeline.TEXTURED, AllIcons.ICON_ATLAS,
                 x, y, icon.getIconX(), icon.getIconY(), 16, 16, AllIcons.ICON_ATLAS_SIZE, AllIcons.ICON_ATLAS_SIZE, color);
     }
 }

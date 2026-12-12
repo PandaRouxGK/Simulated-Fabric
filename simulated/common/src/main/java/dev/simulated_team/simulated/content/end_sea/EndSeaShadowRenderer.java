@@ -39,8 +39,15 @@ public final class EndSeaShadowRenderer {
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Simulated.path("end_sea"),
                 (state,workers,barrier,game)->barrier.wait(null).thenRunAsync(EndSeaShadowRenderer::close,game));
     }
+    private static net.minecraft.client.renderer.state.level.CameraRenderState pendingCamera;
     public static void renderShadowMap(VeilRenderLevelStageEvent.Stage stage,VeilRenderLevelStageEvent.Context context){
-        if(stage!=VeilRenderLevelStageEvent.Stage.END_MAIN||!isEnabled())return;
+        // 26.4 keeps a render pass open during every Veil stage, so the shadow map waits for the level tail.
+        if(stage!=VeilRenderLevelStageEvent.Stage.START_MAIN||!isEnabled())return;
+        pendingCamera=context.camera();
+    }
+    public static void renderPendingShadowMap(){
+        var camera=pendingCamera;pendingCamera=null;
+        if(camera==null)return;
         var level=Minecraft.getInstance().level;
         var physics=level==null?null:EndSeaPhysicsData.of(level);
         if(physics==null){voidAnchors.clear();return;}
@@ -49,12 +56,14 @@ public final class EndSeaShadowRenderer {
             target=GpuFramebuffer.builder("End Sea shadows",1024,1024).color(GpuFormat.RGBA8_UNORM).depth(GpuFormat.D32_FLOAT).build(device);
             swap=GpuFramebuffer.builder("End Sea spread",1024,1024).color(GpuFormat.RGBA8_UNORM).depth(GpuFormat.D32_FLOAT).build(device);
         }
-        var camera=context.camera();
         SHADOW_CAMERA_POSITION.set(Math.floor(camera.pos.x),physics.startY()-SHADOW_VOLUME_RADIUS,Math.floor(camera.pos.z));
         var selected=new ArrayList<ClientSubLevel>();
         for(var owner:Sable.HELPER.getAllIntersecting(level,new BoundingBox3d(-30_000_000,-10_000,-30_000_000,30_000_000,10_000,30_000_000)))
             if(owner instanceof ClientSubLevel client)selected.add(client);
-        var encoder=context.createCommandEncoder();target.clear(encoder,new Vector4f(0),0);encoder.submit();
+        var encoder=RenderSystem.getDevice().createCommandEncoder();
+        // 26.4 forbids clearing textures while a pass is open, so the clear rides a short empty pass.
+        try(var cleared=target.beginPass(encoder,List.of(java.util.Optional.of(new Vector4f(0))),
+                java.util.OptionalDouble.of(0))){}encoder.submit();
         // Caller projection retains diagram/plot GL coordinates; group renderer converts once to native reversed depth.
         var projection=new Matrix4f().ortho(-SHADOW_VOLUME_RADIUS,SHADOW_VOLUME_RADIUS,-SHADOW_VOLUME_RADIUS,SHADOW_VOLUME_RADIUS,.5f,SHADOW_VOLUME_RADIUS);
         rendering=true;
@@ -65,10 +74,10 @@ public final class EndSeaShadowRenderer {
         nativePass().spread(target,swap);
     }
     public static NativeEndSeaPass nativePass(){if(pass==null)pass=new NativeEndSeaPass();return pass;}
-    public static void renderVoidAnchors(VeilRenderLevelStageEvent.Context context){
+    public static void renderVoidAnchors(net.minecraft.client.renderer.state.level.CameraRenderState camera){
         if(voidAnchors.isEmpty())return;
-        var device=RenderSystem.getDevice();var camera=context.camera();
-        try(var target=GpuFramebuffer.borrow(device,"End Sea cracks world target",context.mainTarget());
+        var device=RenderSystem.getDevice();
+        try(var target=foundry.veil.api.client.render.VeilRenderSystem.getMainFramebuffer();
             var mesh=VertexArray.create(device,"End Sea cracks");
             var memory=new ByteBufferBuilder(Math.max(1024,voidAnchors.size()*4*DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize()))){
             var vertices=new BufferBuilder(memory,PrimitiveTopology.QUADS,DefaultVertexFormat.POSITION_TEX_COLOR);
@@ -79,7 +88,7 @@ public final class EndSeaShadowRenderer {
                 vertices.addVertex(pose,60,0,60).setUv(1,1).setColor(.5f,0,0,1);
                 vertices.addVertex(pose,-60,0,60).setUv(0,1).setColor(.5f,0,0,1);
             }
-            var encoder=context.createCommandEncoder();mesh.upload(encoder,vertices.buildOrThrow(),VertexArray.DrawUsage.STATIC);encoder.submit();
+            var encoder=RenderSystem.getDevice().createCommandEncoder();mesh.upload(encoder,vertices.buildOrThrow(),DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,VertexArray.DrawUsage.STATIC);encoder.submit();
             try(var draw=mesh.retain()){nativePass().cracks(target,camera.projectionMatrix,camera.viewRotationMatrix,draw);}
         }finally{voidAnchors.clear();}
     }

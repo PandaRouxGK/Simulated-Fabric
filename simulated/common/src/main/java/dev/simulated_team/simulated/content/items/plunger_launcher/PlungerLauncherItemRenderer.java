@@ -43,7 +43,7 @@ public final class PlungerLauncherItemRenderer extends NativeAnimatedItemRendere
     private void plunger(AnimatedState state,PoseStack pose,float cooldown,boolean first) {
         pose.pushPose();pose.translate(2/16f*(first?-1:1),-1/16f,-5/16f);
         if(cooldown>0&&PlungerLauncherItem.reloadCooldown) {
-            final float slide=Mth.clamp(Mth.map(cooldown,first?.1f:.3f,first?.4f:.6f,0,1),0,1);
+            final float slide=Math.clamp(Mth.map(cooldown,first?.1f:.3f,first?.4f:.6f,0,1),0,1);
             pose.translate(0,0,-slide*slide*slide/12f);
         }
         draw(state,"body",pose);draw(state,"joint",pose);pose.translate(0,0,3/16f);draw(state,"spool",pose);pose.popPose();

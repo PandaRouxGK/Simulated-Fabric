@@ -53,8 +53,8 @@ public class WindstreamInstruction extends TickingInstruction {
     public void tick(final PonderScene scene) {
         super.tick(scene);
 
-        final float inLerp = Mth.clamp((((float) (this.totalTicks - this.remainingTicks) / (float) this.lerpTicks)), 0, 1);
-        final float outLerp = Mth.clamp((((float) (this.remainingTicks - 1) / (float) this.lerpTicks)), 0, 1);
+        final float inLerp = Math.clamp((((float) (this.totalTicks - this.remainingTicks) / (float) this.lerpTicks)), 0, 1);
+        final float outLerp = Math.clamp((((float) (this.remainingTicks - 1) / (float) this.lerpTicks)), 0, 1);
 
         final float percentage = Math.min(inLerp, outLerp);
 

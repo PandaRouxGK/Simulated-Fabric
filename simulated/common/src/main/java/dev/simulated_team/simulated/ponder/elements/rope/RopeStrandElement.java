@@ -80,7 +80,7 @@ public class RopeStrandElement extends AnimatedSceneElementBase implements Anima
             final double t = 1 - (double) i / (knots + extra);
             current.start.lerp(current.end, Math.max(0, t), position);
             final double y = Math.pow(t - .5, 2) * 4;
-            position.sub(0, Mth.clamp(1 - y, 0, 1) * current.sog, 0);
+            position.sub(0, Math.clamp(1 - y, 0, 1) * current.sog, 0);
             position.y = Math.max(position.y, current.floorHeight);
             points.add(new Vector3d(position));
         }

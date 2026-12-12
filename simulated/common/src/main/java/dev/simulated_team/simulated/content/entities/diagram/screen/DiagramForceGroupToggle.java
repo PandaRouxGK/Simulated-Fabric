@@ -87,7 +87,9 @@ public class DiagramForceGroupToggle extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float partialTicks) {
+    protected void extractWidgetRenderState(final GuiGraphicsExtractor guiGraphics) {
+        final int mouseX = guiGraphics.mouseX(), mouseY = guiGraphics.mouseY();
+        final float partialTicks = guiGraphics.partialTicks();
         final Font font = Minecraft.getInstance().font;
         final boolean isEnabled = this.isEnabled();
         final int groupColor = (255 << 24) | this.group.color();
@@ -130,9 +132,9 @@ public class DiagramForceGroupToggle extends AbstractWidget {
     @Override
     public void playDownSound(final SoundManager handler) {
         if (this.isEnabled()) {
-            handler.play(SimpleSoundInstance.forUI(SimSoundEvents.DIAGRAM_ERASE.event(), 1.0F));
+            handler.play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SimSoundEvents.DIAGRAM_ERASE.event()), 1.0F, 1.0F));
         } else {
-            handler.play(SimpleSoundInstance.forUI(SimSoundEvents.DIAGRAM_CHECKMARK.event(), 1.0F));
+            handler.play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SimSoundEvents.DIAGRAM_CHECKMARK.event()), 1.0F, 1.0F));
         }
     }
 

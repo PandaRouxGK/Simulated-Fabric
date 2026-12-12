@@ -26,8 +26,8 @@ public class ConfigureAltitudeSensorPacket extends SimBlockEntityConfigurationPa
 
     public ConfigureAltitudeSensorPacket(final BlockPos pos, final float highSignal, final float lowSignal) {
         super(pos);
-        this.highSignal = Mth.clamp(highSignal, 0.0f, 1.0f);
-        this.lowSignal = Mth.clamp(lowSignal, 0.0f, 1.0f);
+        this.highSignal = Math.clamp(highSignal, 0.0f, 1.0f);
+        this.lowSignal = Math.clamp(lowSignal, 0.0f, 1.0f);
     }
 
     private float lowSignal() {

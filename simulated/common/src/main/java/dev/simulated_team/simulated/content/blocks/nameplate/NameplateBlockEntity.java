@@ -222,8 +222,8 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
     }
 
     public int getDarkColor(final DyeColor textColor) {
-        final int i = textColor.getTextColor();
-        if (i == DyeColor.BLACK.getTextColor() && this.glowing) {
+        final int i = dev.simulated_team.simulated.util.SimDyeColors.textColor(textColor);
+        if (i == dev.simulated_team.simulated.util.SimDyeColors.textColor(DyeColor.BLACK) && this.glowing) {
             return -988212;
         } else {
             final double d = 0.4;

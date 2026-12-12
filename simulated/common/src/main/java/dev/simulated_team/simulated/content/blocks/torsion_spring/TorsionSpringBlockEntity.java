@@ -217,7 +217,7 @@ public class TorsionSpringBlockEntity extends KineticBlockEntity implements Extr
                 float angularSpeed = KineticBlockEntity.convertToAngular(this.speed);
 
                 if (this.sequencedAngleLimit >= 0)
-                    angularSpeed = (float) Mth.clamp(angularSpeed, -this.sequencedAngleLimit, this.sequencedAngleLimit);
+                    angularSpeed = (float) Math.clamp(angularSpeed, -this.sequencedAngleLimit, this.sequencedAngleLimit);
 
                 if (this.sequencedAngleLimit >= 0)
                     this.sequencedAngleLimit = Math.max(0, this.sequencedAngleLimit - Math.abs(angularSpeed));
@@ -319,7 +319,7 @@ public class TorsionSpringBlockEntity extends KineticBlockEntity implements Extr
             this.lastSpringSpeed = (float) (Math.abs(this.lastSpringSpeed) * Math.signum(relativeAngle));
 
             if (this.parent.sequencedAngleLimit >= 0) {
-                relativeAngle = (float) Mth.clamp(relativeAngle, -this.parent.sequencedAngleLimit, this.parent.sequencedAngleLimit);
+                relativeAngle = (float) Math.clamp(relativeAngle, -this.parent.sequencedAngleLimit, this.parent.sequencedAngleLimit);
             }
 
             this.detachKinetics();

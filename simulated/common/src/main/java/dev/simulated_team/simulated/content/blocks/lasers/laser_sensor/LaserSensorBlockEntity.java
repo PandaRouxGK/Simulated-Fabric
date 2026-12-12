@@ -141,7 +141,8 @@ public class LaserSensorBlockEntity extends SmartBlockEntity implements Clearabl
         if (stack.is(SimTags.Items.LASER_POINTER_LENS)) {
             color = SimColors.MEDIA_OURPLE;
         } else if (item instanceof final DyeItem dyeItem) {
-            color = stack.getOrDefault(net.minecraft.core.component.DataComponents.DYE, net.minecraft.world.item.DyeColor.WHITE).getTextColor();
+            color = dev.simulated_team.simulated.util.SimDyeColors.textColor(
+                    stack.getOrDefault(net.minecraft.core.component.DataComponents.DYE, net.minecraft.world.item.DyeColor.WHITE));
         }
 
         return testColor == color;

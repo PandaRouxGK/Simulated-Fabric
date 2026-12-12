@@ -220,7 +220,7 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
         boolean shouldUpdateAngle = this.isAssembled();
 
         if (this.sequencedAngleLimit >= 0) {
-            angularSpeed = (float) Mth.clamp(angularSpeed, -this.sequencedAngleLimit, this.sequencedAngleLimit);
+            angularSpeed = (float) Math.clamp(angularSpeed, -this.sequencedAngleLimit, this.sequencedAngleLimit);
             this.sequencedAngleLimit = Math.max(0, this.sequencedAngleLimit - Math.abs(angularSpeed));
         } else {
             final SubLevelPhysicsSystem physicsSystem = SubLevelPhysicsSystem.get(this.level);
@@ -323,7 +323,7 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
 
     private float limitCogSpeed(final float speed) {
         final float maxSwivelRPM = SimConfigService.INSTANCE.server().blocks.maxSwivelBearingSpeed.getF();
-        return Mth.clamp(speed, -maxSwivelRPM, maxSwivelRPM);
+        return Math.clamp(speed, -maxSwivelRPM, maxSwivelRPM);
     }
 
     /**

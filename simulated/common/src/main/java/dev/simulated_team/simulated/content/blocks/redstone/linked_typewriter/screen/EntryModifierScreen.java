@@ -104,9 +104,9 @@ public class EntryModifierScreen {
         if (this.modifying) {
             ps.pushMatrix();
 
-            this.confirmationWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
-            this.promptWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
-            this.cancelEntryWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
+            this.confirmationWidget.extractRenderState(guiGraphics);
+            this.promptWidget.extractRenderState(guiGraphics);
+            this.cancelEntryWidget.extractRenderState(guiGraphics);
 
             ps.popMatrix();
         }

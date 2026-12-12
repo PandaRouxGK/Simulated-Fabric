@@ -22,21 +22,13 @@ public class SimulatedClient {
 	public static final MergingGlueItemHandler MERGING_GLUE_ITEM_HANDLER = new MergingGlueItemHandler();
 
     public static void init() {
-        net.minecraft.client.renderer.entity.EntityRenderers.register(
-                dev.simulated_team.simulated.index.SimEntityTypes.HONEY_GLUE,
-                dev.simulated_team.simulated.content.entities.honey_glue.HoneyGlueRenderer::new);
-        net.minecraft.client.renderer.entity.EntityRenderers.register(
-                dev.simulated_team.simulated.index.SimEntityTypes.PLUNGER,
-                dev.simulated_team.simulated.content.entities.launched_plunger.LaunchedPlungerEntityRenderer::new);
-        net.minecraft.client.renderer.entity.EntityRenderers.register(
-                dev.simulated_team.simulated.index.SimEntityTypes.CONTRAPTION_DIAGRAM,
-                dev.simulated_team.simulated.content.entities.diagram.DiagramEntityRenderer::new);
+        // Entity renderers, block entity renderers and menu screens join the 26.4 client registries in
+        // NativeEntityRendererBootstrapMixin, NativeBlockEntityRendererBootstrapMixin and NativeMenuScreenBootstrapMixin.
         dev.simulated_team.simulated.content.items.plunger_launcher.PlungerLauncherItem.CLIENT_SHOT =
                 hand -> PLUNGER_LAUNCHER_RENDER_HANDLER.dontAnimateItem(hand);
         dev.simulated_team.simulated.fabric.client.NativeSimWorldShaderBindings.register();
         dev.simulated_team.simulated.util.SimpleSubLevelGroupRenderer.register();
         dev.simulated_team.simulated.fabric.client.render.NativeDiagramPass.register();
-        dev.simulated_team.simulated.fabric.client.NativeSimMenuScreens.register();
         dev.simulated_team.simulated.fabric.client.NativeSimClientEvents.register();
         dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.LinkedTypewriterItemBindHandler.register();
         dev.simulated_team.simulated.fabric.client.NativeAssistedPlacementClient.register();
@@ -45,7 +37,6 @@ public class SimulatedClient {
         SimPartialModels.init();
         dev.simulated_team.simulated.fabric.client.NativeSimAnimatedItems.register();
         dev.simulated_team.simulated.fabric.registry.NativeCatalogClient.register();
-        dev.simulated_team.simulated.fabric.registry.NativeBlockEntityRenderers.register();
         BlockPropertiesTooltip.init();
         SimResourceManagers.init();
 

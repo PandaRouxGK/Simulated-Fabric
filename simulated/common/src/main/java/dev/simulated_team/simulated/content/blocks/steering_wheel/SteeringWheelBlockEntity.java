@@ -109,7 +109,7 @@ public class SteeringWheelBlockEntity extends GeneratingKineticBlockEntity {
 
     // a lot of this is black magic stolen from the torsion spring
     public void updateTargetAngle(float absoluteTarget) {
-        absoluteTarget = Mth.clamp(absoluteTarget, -this.angleInput.getValue(), this.angleInput.getValue());
+        absoluteTarget = Math.clamp(absoluteTarget, -this.angleInput.getValue(), this.angleInput.getValue());
 
         if (this.targetAngle == absoluteTarget)
             return;
@@ -193,7 +193,7 @@ public class SteeringWheelBlockEntity extends GeneratingKineticBlockEntity {
         float angularSpeed = this.getAngularSpeed();
 
         if (this.sequencedAngleLimit >= 0) {
-            angularSpeed = (float) Mth.clamp(angularSpeed, -this.sequencedAngleLimit, this.sequencedAngleLimit);
+            angularSpeed = (float) Math.clamp(angularSpeed, -this.sequencedAngleLimit, this.sequencedAngleLimit);
             this.sequencedAngleLimit = Math.max(0, this.sequencedAngleLimit - Math.abs(angularSpeed));
         }
 
@@ -249,7 +249,7 @@ public class SteeringWheelBlockEntity extends GeneratingKineticBlockEntity {
     protected void read(final net.minecraft.world.level.storage.ValueInput compound, final boolean clientPacket) {
         super.read(compound, clientPacket);
         // todo pr create to validate this for all scroll value behaviours
-        this.angleInput.value = Mth.clamp(this.angleInput.value, 1, 360);
+        this.angleInput.value = Math.clamp(this.angleInput.value, 1, 360);
 
         this.angle = Math.clamp(compound.getFloatOr("Angle", 0f), -360, 360);
         if (clientPacket) {

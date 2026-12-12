@@ -26,6 +26,6 @@ public final class RedstoneAccumulatorRenderer extends NativePartsRenderer<Redst
     }
     private static int getLitAmount(RedstoneAccumulatorBlockEntity entity,float partial) {
         final float progress=1-(float)Math.pow(entity.lerpedState.getValue(partial)/15f,1.5);
-        return (int)Mth.clamp(progress*255,0,255);
+        return (int)Math.clamp(progress*255,0,255);
     }
 }
