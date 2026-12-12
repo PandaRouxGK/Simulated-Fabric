@@ -32,7 +32,13 @@ public final class EndSeaShadowRenderer {
     private static final List<Vector3d> voidAnchors=new ArrayList<>();
     private static GpuFramebuffer target,swap;
     private static NativeEndSeaPass pass;
-    public static boolean isEnabled(){return true;}
+    /**
+     * Disabled on 26.4: the native sub-level scene needs the fence of {@code RenderBuffers.endFrame},
+     * and the sea layers open their own pass on the main framebuffer, which 26.4 refuses while the
+     * world pass is open. Drawing them after the level instead breaks the fences of the next frame
+     * (IllegalStateException: Close the existing render pass before performing additional commands).
+     */
+    public static boolean isEnabled(){return false;}
     public static void register(){
         if(registered)return;registered=true;
         ClientLifecycleEvents.CLIENT_STOPPING.register(client->close());
@@ -47,7 +53,7 @@ public final class EndSeaShadowRenderer {
     }
     public static void renderPendingShadowMap(){
         var camera=pendingCamera;pendingCamera=null;
-        if(camera==null)return;
+        if(camera==null||!isEnabled())return;
         var level=Minecraft.getInstance().level;
         var physics=level==null?null:EndSeaPhysicsData.of(level);
         if(physics==null){voidAnchors.clear();return;}

@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** 26.4 allows a new render pass only after the level passes close, so the shadow map runs at the tail. */
+/** Keeps one tail hook for the End Sea passes; both are disabled on 26.4, see EndSeaShadowRenderer. */
 @Mixin(LevelRenderer.class)
 public class NativeEndSeaTailMixin {
     @Inject(method = "render", at = @At("RETURN"))

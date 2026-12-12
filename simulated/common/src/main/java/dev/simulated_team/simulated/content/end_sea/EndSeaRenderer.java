@@ -42,7 +42,7 @@ public final class EndSeaRenderer {
     }
     public static void renderPending(){
         var camera=pendingCamera;pendingCamera=null;
-        if(camera==null)return;
+        if(camera==null||!EndSeaShadowRenderer.isEnabled())return;
         var minecraft=Minecraft.getInstance();
         var physics=minecraft.level==null?null:EndSeaPhysicsData.of(minecraft.level);
         var shadowBuffer=EndSeaShadowRenderer.getShadowsFramebuffer();
