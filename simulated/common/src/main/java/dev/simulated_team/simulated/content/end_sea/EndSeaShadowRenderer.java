@@ -100,7 +100,7 @@ public final class EndSeaShadowRenderer {
                 }
             }
             var atlas=Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
-            try(var lease=shadowPass.render(encoder,target,projection,inputs,atlas.textureView(),atlas.sampler())){
+            try(var lease=shadowPass.render(encoder,target,projection,SHADOW_VOLUME_RADIUS,inputs,atlas.textureView(),atlas.sampler())){
                 encoder.submit();
             }
         }finally{

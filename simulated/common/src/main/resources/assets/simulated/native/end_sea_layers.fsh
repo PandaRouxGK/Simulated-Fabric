@@ -22,7 +22,8 @@ void main() {
     vec4 color = texture(Sampler0, texCoord);
     float depth = shadow.r;
     float shadowStrength = shadow.a;
-    float fragY = (StartY - ShadowVolumeSize) + depth * (ShadowVolumeSize - 0.5) + 0.5;
+    // depth is 0 at the slab bottom and 1 at the sea surface.
+    float fragY = (StartY - ShadowVolumeSize) + depth * ShadowVolumeSize;
 
     if (depth > 0.0) {
         vec4 col = (vertexColor * color + vertexColor * 0.025);

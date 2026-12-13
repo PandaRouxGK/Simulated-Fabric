@@ -40,7 +40,8 @@ public final class EndSeaShadowPass implements AutoCloseable {
         this.program = new GpuShaderProgram(device, pipeline, sources, Runnable::run);
         this.program.createUniformBlock(TRANSFORMS, GpuUniformBuffer.layoutBuilder()
                 .field("ProjMat", GpuUniformBuffer.ValueType.MAT4)
-                .field("ModelViewMat", GpuUniformBuffer.ValueType.MAT4).build());
+                .field("ModelViewMat", GpuUniformBuffer.ValueType.MAT4)
+                .field("Range", GpuUniformBuffer.ValueType.FLOAT).build());
     }
 
     public record Input(VertexArray.Draw mesh, Matrix4fc modelView) {
@@ -49,7 +50,7 @@ public final class EndSeaShadowPass implements AutoCloseable {
 
     /** The caller keeps the lease and meshes alive through {@code encoder.submit()}. */
     public GpuShaderProgram.Lease render(final CommandEncoder encoder, final GpuFramebuffer target,
-                                         final Matrix4fc projection, final List<Input> inputs,
+                                         final Matrix4fc projection, final float range, final List<Input> inputs,
                                          final GpuTextureView atlas, final GpuSampler sampler) {
         final var lease = this.program.retain();
         try {
@@ -58,6 +59,7 @@ public final class EndSeaShadowPass implements AutoCloseable {
             final List<Map<String, com.mojang.renderpearl.api.buffers.GpuBufferSlice>> bindings = new ArrayList<>();
             final var transforms = this.program.getUniformBlock(TRANSFORMS);
             transforms.setMatrix("ProjMat", projection);
+            transforms.setFloat("Range", range);
             for (final var input : inputs) {
                 input.mesh.validatePipeline(this.program.definition());
                 transforms.setMatrix("ModelViewMat", input.modelView);
