@@ -80,6 +80,9 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
     private double chasingYaw, lastChasingYaw;
     private double lastAngle, angle;
     private double angularVelocity = 0.0;
+    private final org.joml.Vector3d lastClientPos = new org.joml.Vector3d();
+    private final org.joml.Vector3d clientVelocity = new org.joml.Vector3d();
+    private boolean hasClientPos;
     private double touchingFriction = 1.0;
 
     private int lastServerSteeringSignal;
@@ -277,7 +280,17 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
             return;
         }
 
-        final Vector3d velocity = Sable.HELPER.getVelocity(this.level, JOMLConversion.atCenterOf(this.getBlockPos().relative(facing)));
+        // The helper velocity is server side only; on the client we derive it from the sub level pose delta.
+        final Vector3dc posePosition = subLevel.logicalPose().position();
+        if (this.hasClientPos) {
+            final Vector3d step = new Vector3d(posePosition).sub(this.lastClientPos).mul(20.0);
+            this.clientVelocity.lerp(step, 0.5);
+        } else {
+            this.clientVelocity.zero();
+            this.hasClientPos = true;
+        }
+        this.lastClientPos.set(posePosition);
+        final Vector3d velocity = new Vector3d(this.clientVelocity);
         final Vector3d localVelocity = subLevel.logicalPose().transformNormalInverse(velocity).div(20.0);
         final Direction.Axis axis = facing.getAxis();
 

@@ -61,11 +61,11 @@ public final class EndSeaRenderer {
             vertices.addVertex(pose, offsetX - radius, yCoord, offsetZ - radius)
                     .setColor(color).setUv(0.0f + parallelUVShift, 0.0f + uvShift).setUv2(0, 0);
             vertices.addVertex(pose, offsetX + radius, yCoord, offsetZ - radius)
-                    .setColor(color).setUv(uvScale + parallelUVShift, 0.0f + uvShift).setUv2(LIGHTMAP_ONE, 0);
+                    .setColor(color).setUv(uvScale + parallelUVShift, 0.0f + uvShift).setUv2(0, 0);
             vertices.addVertex(pose, offsetX + radius, yCoord, offsetZ + radius)
-                    .setColor(color).setUv(uvScale + parallelUVShift, uvScale + uvShift).setUv2(LIGHTMAP_ONE, LIGHTMAP_ONE);
+                    .setColor(color).setUv(uvScale + parallelUVShift, uvScale + uvShift).setUv2(0, 0);
             vertices.addVertex(pose, offsetX - radius, yCoord, offsetZ + radius)
-                    .setColor(color).setUv(0.0f + parallelUVShift, uvScale + uvShift).setUv2(0, LIGHTMAP_ONE);
+                    .setColor(color).setUv(0.0f + parallelUVShift, uvScale + uvShift).setUv2(0, 0);
         }
         context.submitNodeCollector().submitCustomGeometry(new PoseStack(),NativeEndSeaLayers.type(),vertices.finish());
     }

@@ -40,7 +40,9 @@ public final class NativeEndSeaLayers {
     private static final GpuUniformBuffer.Layout LAYOUT = GpuUniformBuffer.layoutBuilder()
             .field("CameraY", GpuUniformBuffer.ValueType.FLOAT)
             .field("ShadowVolumeSize", GpuUniformBuffer.ValueType.FLOAT)
-            .field("StartY", GpuUniformBuffer.ValueType.FLOAT).build();
+            .field("StartY", GpuUniformBuffer.ValueType.FLOAT)
+            .field("OriginOffsetX", GpuUniformBuffer.ValueType.FLOAT)
+            .field("OriginOffsetZ", GpuUniformBuffer.ValueType.FLOAT).build();
     private static final BlendFunction ADDITIVE = new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE, BlendOp.ADD,
             BlendFactor.ONE, BlendFactor.ONE, BlendOp.ADD);
     private static GpuUniformBuffer params;
@@ -87,6 +89,9 @@ public final class NativeEndSeaLayers {
         params.setFloat("CameraY", camera == null ? 0 : (float) camera.pos.y);
         params.setFloat("ShadowVolumeSize", EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS);
         params.setFloat("StartY", physics == null ? 0 : (float) physics.startY());
+        // The shadow map is centred on the floor of the camera position; the layer vertices are camera relative.
+        params.setFloat("OriginOffsetX", camera == null ? 0 : (float) (camera.pos.x - Math.floor(camera.pos.x)));
+        params.setFloat("OriginOffsetZ", camera == null ? 0 : (float) (camera.pos.z - Math.floor(camera.pos.z)));
         var encoder = RenderSystem.getDevice().createCommandEncoder();
         params.upload(encoder);
         encoder.submit();

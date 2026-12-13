@@ -10,6 +10,8 @@ layout(std140) uniform EndSeaLayerParams {
     float CameraY;
     float ShadowVolumeSize;
     float StartY;
+    float OriginOffsetX;
+    float OriginOffsetZ;
 };
 layout(location = 0) out vec2 texCoord;
 layout(location = 1) out vec2 shadowTexCoord;
@@ -19,7 +21,10 @@ void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
     vertexColor = Color;
     texCoord = UV0;
-    // The orthographic v axis already matches the quad's z direction, so no flip here.
-    shadowTexCoord = vec2(UV2) / 65535.0;
+    // The shadow map is centred on the floor of the camera position, on a span of 2 * ShadowVolumeSize.
+    // Position is camera relative, so Position + frac(camera) gives the offset from that centre.
+    float span = ShadowVolumeSize * 2.0;
+    shadowTexCoord = vec2((Position.x + OriginOffsetX) / span + 0.5,
+                          (Position.z + OriginOffsetZ) / span + 0.5);
     planeY = Position.y + CameraY;
 }
