@@ -21,10 +21,7 @@ void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
     vertexColor = Color;
     texCoord = UV0;
-    // The shadow map is centred on the floor of the camera position, on a span of 2 * ShadowVolumeSize.
-    // Position is camera relative, so Position + frac(camera) gives the offset from that centre.
-    float span = ShadowVolumeSize * 2.0;
-    shadowTexCoord = vec2((Position.x + OriginOffsetX) / span + 0.5,
-                          (Position.z + OriginOffsetZ) / span + 0.5);
+    // The quad corners carry the shadow UV in the lightmap attribute, written by EndSeaRenderer.
+    shadowTexCoord = vec2(UV2) / 65535.0;
     planeY = Position.y + CameraY;
 }
