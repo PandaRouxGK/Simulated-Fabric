@@ -80,6 +80,9 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
     private double chasingYaw, lastChasingYaw;
     private double lastAngle, angle;
     private double angularVelocity = 0.0;
+    private final org.joml.Vector3d lastRenderPose = new org.joml.Vector3d();
+    private boolean hasLastRenderPose;
+    private double rolledDistance;
 
     private double touchingFriction = 1.0;
 
@@ -278,25 +281,34 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
             return;
         }
 
-        // One convention: the packet velocity is in m/s, so in one tick the wheel rolls v / 20 metres.
-        final Vector3d velocity = new Vector3d();
-        if (subLevel instanceof dev.ryanhcode.sable.sublevel.ClientSubLevel clientSubLevel) {
-            velocity.set(clientSubLevel.getLatestNetworkedVelocity());
-        }
+        // The angle follows the pose that is drawn, so it can never drift from what the player sees.
+        final dev.ryanhcode.sable.companion.math.Pose3dc renderPose =
+                subLevel instanceof dev.ryanhcode.sable.sublevel.ClientSubLevel clientLevel ? clientLevel.renderPose() : subLevel.logicalPose();
 
-        final Vector3d localVelocity = subLevel.logicalPose().transformNormalInverse(velocity);
         final Direction.Axis axis = facing.getAxis();
-
         Vec3i normal = Direction.get(Direction.AxisDirection.POSITIVE, axis).getUnitVec3i();
         normal = new Vec3i(normal.getZ(), 0, normal.getX());
-        final Vector3dc normalD = this.getRotatedWheelAxis(normal);
+        final Vector3d rollAxis = renderPose.transformNormal(new Vector3d(this.getRotatedWheelAxis(normal))).normalize();
+        final Vector3d position = new Vector3d(renderPose.position());
 
-        final double translation = localVelocity.dot(normalD);
-        final double angularDelta = -translation / 20.0 / radius;
+        double step = 0.0;
+        if (this.hasLastRenderPose) {
+            step = position.sub(this.lastRenderPose).dot(rollAxis);
+            this.rolledDistance += step;
+        } else {
+            this.hasLastRenderPose = true;
+        }
+        this.lastRenderPose.set(renderPose.position());
 
         this.lastAngle = this.angle;
-        this.angle += angularDelta;
-        this.angularVelocity = angularDelta;
+        this.angle = -this.rolledDistance / radius;
+        this.angularVelocity = -step / radius;
+
+        // The packet velocity is only for the readout, never for the angle.
+        final Vector3d velocity = new Vector3d();
+        if (subLevel instanceof dev.ryanhcode.sable.sublevel.ClientSubLevel clientLevel2) {
+            velocity.set(clientLevel2.getLatestNetworkedVelocity());
+        }
     }
 
     private double computeMaxExtension(final float radius) {
