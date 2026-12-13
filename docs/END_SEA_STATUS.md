@@ -70,3 +70,15 @@ le pixel central vaut (0, 0, 0). Les trois différences ont été **retirées** 
 piste du point de hook en amont de la frame, et l'exécution du test du dépôt sur une machine qui a un
 `client.args`.
 
+## Addendum 2 : le harnais du dépôt bloque sur ses propres pilotes
+
+`mods/veil/build/native-sodium-verification/client.args` a été produit (JVM, classpath de 74 jars,
+`-Dfabric.gameJarPath`, `--gameDir simulated-test`, index d'assets et identité de `tools/launch-ip.sh`),
+et `tools/run_packaged_smoke.py --side client --client-checks endsea-visible` démarre. Il s'arrête
+avant le jeu : **ses sources de pilote ne compilent pas sur 26.4**, 50 erreurs, dont
+`CommandEncoder.copyTextureToBuffer(GpuTexture, GpuBuffer, long, int)` (signature changée) et
+`ScreenEvents.afterExtract(screen).register(...)` (lambda d'arité différente). Le test
+`PackagedEndSeaVisible` est donc **inutilisable en l'état** : il faudrait d'abord porter ces pilotes.
+Aucun chiffre de profondeur, de force ou de couleur n'a pu être obtenu par cette voie ; les seules
+mesures restent celles des captures, qui ne montrent pas la mer.
+
