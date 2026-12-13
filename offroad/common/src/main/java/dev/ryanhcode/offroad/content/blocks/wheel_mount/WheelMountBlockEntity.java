@@ -80,6 +80,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
     private double chasingYaw, lastChasingYaw;
     private double lastAngle, angle;
     private double angularVelocity = 0.0;
+
     private final org.joml.Vector3d lastStepPos = new org.joml.Vector3d();
     private final org.joml.Vector3d clientVelocity = new org.joml.Vector3d();
     private long lastStepTime;
@@ -299,7 +300,14 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
             this.lastStepPos.set(posePosition);
             this.lastStepTime = now;
         }
+        // The server sends the sub-level velocity in every snapshot; fall back to the pose step if it is zero.
         final Vector3d velocity = new Vector3d(this.clientVelocity);
+        if (subLevel instanceof dev.ryanhcode.sable.sublevel.ClientSubLevel clientSubLevel) {
+            final org.joml.Vector3dc networked = clientSubLevel.getLatestNetworkedVelocity();
+            if (networked.lengthSquared() > 1.0E-6) {
+                velocity.set(networked);
+            }
+        }
         final Vector3d localVelocity = subLevel.logicalPose().transformNormalInverse(velocity).div(20.0);
         final Direction.Axis axis = facing.getAxis();
 
