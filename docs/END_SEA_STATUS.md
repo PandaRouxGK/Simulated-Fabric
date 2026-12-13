@@ -52,3 +52,21 @@ le test de la constante (0,7 ; 0,2 ; 0,1) écrit dans la passe et lu au centre d
 couches rend **(19, 13, 26)**, c'est-à-dire du noir et non la constante, donc l'UV tombe encore à
 côté du caster. Prochaine mesure à faire : écrire la constante sur toute la cible (sans dépendre de
 la géométrie) pour séparer « le sampler est bon » de « l'UV est bon ».
+
+## Addendum du 13 décembre : les trois différences de Sable, testées ensemble
+
+Les trois écarts relevés dans `SableSkyLightShadows` ont été appliqués en une fois — rotation de vue
+`+π/2` (au lieu de `−π/2`), axe z inversé dans l'UV (`vec2(1.0, -1.0)`), origine passée par l'uniform
+`OriginOffset` (origine − caméra) au lieu d'une reconstruction — puis mesurés sur `simulated-test`
+avec un joueur vivant en spectateur, plateforme posée, position vérifiée. Résultat : **le test du
+dépôt `PackagedEndSeaVisible` n'a pas pu être lancé** — il passe par `tools/run_packaged_smoke.py`,
+qui exige un `client.args` natif (`mods/veil/build/native-sodium-verification/client.args`) absent de
+cette machine. La mesure a donc été faite à la place sur les trois captures `sea_-45`, `sea_-60` et
+`sea_nocaster` : moyennes de la région centrale (35–65 % × 35–75 %) de **11,5 / 12,3 / 9,7** à −45,
+**23,3 / 19,0 / 29,1** à −60, **11,5 / 12,3 / 9,7** sans caster. La caster change donc bien la
+sortie, mais **aucune mer n'apparaît** : la capture ne montre qu'une plaque sombre sur fond noir, et
+le pixel central vaut (0, 0, 0). Les trois différences ont été **retirées** ; l'état final reste
+`72fcc22`. La piste « copie exacte de Sable » est donc testée et négative en l'état ; il reste la
+piste du point de hook en amont de la frame, et l'exécution du test du dépôt sur une machine qui a un
+`client.args`.
+
