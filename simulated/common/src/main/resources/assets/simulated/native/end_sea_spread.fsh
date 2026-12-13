@@ -21,22 +21,24 @@ void main() {
         return;
     }
 
-    float strength1 = texture(DiffuseSampler0, texCoord - vec2(halfpixel.x, 0.0) * offset).a;
-    float strength2 = texture(DiffuseSampler0, texCoord + vec2(halfpixel.x, 0.0) * offset).a;
-    float strength3 = texture(DiffuseSampler0, texCoord + vec2(0.0, halfpixel.y) * offset).a;
-    float strength4 = texture(DiffuseSampler0, texCoord - vec2(0.0, halfpixel.y) * offset).a;
+    vec4 near1 = texture(DiffuseSampler0, texCoord - vec2(halfpixel.x, 0.0) * offset);
+    vec4 near2 = texture(DiffuseSampler0, texCoord + vec2(halfpixel.x, 0.0) * offset);
+    vec4 near3 = texture(DiffuseSampler0, texCoord + vec2(0.0, halfpixel.y) * offset);
+    vec4 near4 = texture(DiffuseSampler0, texCoord - vec2(0.0, halfpixel.y) * offset);
 
     float averageStrength = 0.0;
     float components = 0.0;
-    if (strength1 > 0.0) { averageStrength += strength1; components += 1.0; }
-    if (strength2 > 0.0) { averageStrength += strength2; components += 1.0; }
-    if (strength3 > 0.0) { averageStrength += strength3; components += 1.0; }
-    if (strength4 > 0.0) { averageStrength += strength4; components += 1.0; }
+    if (near1.a > 0.0) { averageStrength += near1.a; components += 1.0; }
+    if (near2.a > 0.0) { averageStrength += near2.a; components += 1.0; }
+    if (near3.a > 0.0) { averageStrength += near3.a; components += 1.0; }
+    if (near4.a > 0.0) { averageStrength += near4.a; components += 1.0; }
 
     if (components == 0.0) {
         fragColor = vec4(0.0);
     } else {
-        // Every pixel we go out, 0.85 the strength; the depth stays with its own column.
-        fragColor = vec4(centre.rgb, averageStrength / components * 0.85);
+        // The halo keeps the depth of the strongest neighbour, not the empty centre.
+        float best = max(max(near1.a, near2.a), max(near3.a, near4.a));
+        vec3 depth = near1.a >= best ? near1.rgb : near2.a >= best ? near2.rgb : near3.a >= best ? near3.rgb : near4.rgb;
+        fragColor = vec4(depth, averageStrength / components * 0.85);
     }
 }

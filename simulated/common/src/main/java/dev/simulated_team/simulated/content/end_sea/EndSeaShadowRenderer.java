@@ -108,7 +108,7 @@ public final class EndSeaShadowRenderer {
             meshes.forEach(VertexArray.Draw::close);
             owners.forEach(VertexArray::close);
         }
-        nativePass().spread(target,swap);
+        if(!Boolean.getBoolean("endsea.nospread"))nativePass().spread(target,swap);
     }
     public static NativeEndSeaPass nativePass(){if(pass==null)pass=new NativeEndSeaPass();return pass;}
     public static void renderVoidAnchors(net.minecraft.client.renderer.state.level.CameraRenderState camera){
