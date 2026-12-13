@@ -81,10 +81,6 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
     private double lastAngle, angle;
     private double angularVelocity = 0.0;
 
-    private final org.joml.Vector3d lastStepPos = new org.joml.Vector3d();
-    private final org.joml.Vector3d clientVelocity = new org.joml.Vector3d();
-    private long lastStepTime;
-    private boolean hasStep;
     private double touchingFriction = 1.0;
 
     private int lastServerSteeringSignal;
@@ -282,33 +278,13 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
             return;
         }
 
-        // The helper velocity is server side only; on the client we derive it from the sub level pose delta.
-        // The client pose only steps when a snapshot arrives, so measure the speed between two steps,
-        // not between two ticks.
-        final Vector3dc posePosition = subLevel.logicalPose().position();
-        final long now = this.level.getGameTime();
-        if (!this.hasStep) {
-            this.lastStepPos.set(posePosition);
-            this.lastStepTime = now;
-            this.hasStep = true;
-        } else if (this.lastStepPos.distanceSquared(posePosition) > 1.0E-8) {
-            final double ticks = now - this.lastStepTime;
-            if (ticks > 0) {
-                final Vector3d measured = new Vector3d(posePosition).sub(this.lastStepPos).mul(20.0 / ticks);
-                this.clientVelocity.lerp(measured, 0.5);
-            }
-            this.lastStepPos.set(posePosition);
-            this.lastStepTime = now;
-        }
-        // The server sends the sub-level velocity in every snapshot; fall back to the pose step if it is zero.
-        final Vector3d velocity = new Vector3d(this.clientVelocity);
+        // One convention: the packet velocity is in m/s, so in one tick the wheel rolls v / 20 metres.
+        final Vector3d velocity = new Vector3d();
         if (subLevel instanceof dev.ryanhcode.sable.sublevel.ClientSubLevel clientSubLevel) {
-            final org.joml.Vector3dc networked = clientSubLevel.getLatestNetworkedVelocity();
-            if (networked.lengthSquared() > 1.0E-6) {
-                velocity.set(networked);
-            }
+            velocity.set(clientSubLevel.getLatestNetworkedVelocity());
         }
-        final Vector3d localVelocity = subLevel.logicalPose().transformNormalInverse(velocity).div(20.0);
+
+        final Vector3d localVelocity = subLevel.logicalPose().transformNormalInverse(velocity);
         final Direction.Axis axis = facing.getAxis();
 
         Vec3i normal = Direction.get(Direction.AxisDirection.POSITIVE, axis).getUnitVec3i();
@@ -316,15 +292,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
         final Vector3dc normalD = this.getRotatedWheelAxis(normal);
 
         final double translation = localVelocity.dot(normalD);
-
-        // compute the angle we must've changed for the current tick
-        final double circumference = Math.PI * radius * 2.0;
-        double angularDelta = -translation / circumference * Math.PI * 2.0;
-
-        // visually slip if trying to drive on slippery surface
-        if (this.touchingFriction < 1.0) {
-            angularDelta = Mth.lerp(this.touchingFriction, attemptedAngularVelocity, angularDelta);
-        }
+        final double angularDelta = -translation / 20.0 / radius;
 
         this.lastAngle = this.angle;
         this.angle += angularDelta;
