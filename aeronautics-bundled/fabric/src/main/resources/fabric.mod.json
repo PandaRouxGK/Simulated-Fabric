@@ -8,16 +8,16 @@
   "license": "Read attached LICENSE.md",
   "environment": "*",
   "depends": {
-    "minecraft": "26.4",
+    "minecraft": "26.4.1",
     "java": ">=25",
     "fabricloader": ">=0.20.1",
-    "fabric-api": ">=0.169.3+26.4",
+    "fabric-api": ">=0.170.0+26.4.1",
     "create": ">=6.0.10-port.1",
-    "sable": ">=2.0.6-port.1+mc26.4"
+    "sable": ">=2.0.6-port.1+mc26.4.1"
   },
   "jars": [
-    {"file": "META-INF/jars/simulated-fabric-26.4-${version}.jar"},
-    {"file": "META-INF/jars/aeronautics-fabric-26.4-${version}.jar"},
-    {"file": "META-INF/jars/offroad-fabric-26.4-${version}.jar"}
+    {"file": "META-INF/jars/simulated-fabric-26.4.1-${version}.jar"},
+    {"file": "META-INF/jars/aeronautics-fabric-26.4.1-${version}.jar"},
+    {"file": "META-INF/jars/offroad-fabric-26.4.1-${version}.jar"}
   ]
 }

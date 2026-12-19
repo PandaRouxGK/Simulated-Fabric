@@ -15,15 +15,15 @@ CREATE = ROOT.parent / "create"
 LOCAL_MAVEN = Path.home() / ".m2/repository"
 DEPENDENCIES = {
     "create": ("create",
-               LOCAL_MAVEN / "com/simibubi/create/create-fabric/6.0.10-port.1+mc26.4",
-               "create-fabric-6.0.10-port.1+mc26.4.jar"),
+               ROOT.parent / "create/build/libs",
+               "create-fabric-6.0.10-port.1+mc26.4.1.jar"),
     "companion": ("sablecompanion",
-                  LOCAL_MAVEN / "dev/ryanhcode/sable-companion/sable-companion-fabric-26.4/1.6.0-port.1+mc26.4",
-                  "sable-companion-fabric-26.4-1.6.0-port.1+mc26.4.jar"),
-    "veil": ("veil", LOCAL_MAVEN / "foundry/veil/veil-fabric/4.3.2-port.1+mc26.4",
-             "veil-fabric-4.3.2-port.1+mc26.4.jar"),
-    "sable": ("sable", LOCAL_MAVEN / "dev/ryanhcode/sable/sable-fabric-26.4/2.0.6-port.1+mc26.4",
-              "sable-fabric-26.4-2.0.6-port.1+mc26.4.jar"),
+                  ROOT.parent / "sable/companion/build/libs",
+                  "sable-companion-fabric-26.4.1-1.6.0-port.1+mc26.4.1.jar"),
+    "veil": ("veil", LOCAL_MAVEN / "foundry/veil/veil-fabric/4.3.2-port.1+mc26.4.1",
+             "veil-fabric-4.3.2-port.1+mc26.4.1.jar"),
+    "sable": ("sable", ROOT.parent / "sable/build/libs",
+              "sable-fabric-26.4.1-2.0.6-port.1+mc26.4.1.jar"),
 }
 
 
@@ -67,7 +67,7 @@ def artifacts(overrides):
 
 
 def targets_target_minecraft(predicate):
-    # Intentionally accept explicit 26.4 constraints only. Broad '*' and old
+    # Intentionally accept explicit 26.4.1 constraints only. Broad '*' and old
     # versions provide no evidence that a dependency is a port for this target.
     if isinstance(predicate, list):
         return any(targets_target_minecraft(item) for item in predicate)
@@ -76,10 +76,10 @@ def targets_target_minecraft(predicate):
     clauses = predicate.split()
     if not clauses:
         return False
-    exact = {"26.4", "=26.4", "~26.4", "~26.4.0"}
+    exact = {"26.4.1", "=26.4.1", "~26.4.1", "~26.4.1.0"}
     if len(clauses) == 1:
         return predicate in exact
-    return clauses[0] in {">=26.4", ">=26.4.0"} and clauses[1:] in (["<26.5"], ["<26.5.0"])
+    return clauses[0] in {">=26.4.1", ">=26.4.1.0"} and clauses[1:] in (["<26.5"], ["<26.5.0"])
 
 
 def verify(overrides):
@@ -97,7 +97,7 @@ def verify(overrides):
                     errors.append(f"{name}: expected mod id {expected_id!r}, found {data.get('id')!r}")
                 minecraft = data.get("depends", {}).get("minecraft")
                 if not targets_target_minecraft(minecraft):
-                    errors.append(f"{name}: expected explicit Minecraft 26.4 constraint, found {minecraft!r}")
+                    errors.append(f"{name}: expected explicit Minecraft 26.4.1 constraint, found {minecraft!r}")
                 classes = [entry for entry in jar.infolist()
                            if entry.filename.endswith(".class") and not entry.filename.startswith("META-INF/versions/")]
                 if not classes:

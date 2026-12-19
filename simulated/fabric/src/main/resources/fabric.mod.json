@@ -26,9 +26,9 @@
     "fabric-api": ">=${fabric_version}",
     "java": ">=${java_version}",
     "create": ">=6.0.10-port.1",
-    "sablecompanion": ">=1.6.0-port.1+mc26.4",
-    "veil": ">=4.3.2-port.1+mc26.4",
-    "sable": ">=2.0.6-port.1+mc26.4"
+    "sablecompanion": ">=1.6.0-port.1+mc26.4.1",
+    "veil": ">=4.3.2-port.1+mc26.4.1",
+    "sable": ">=2.0.6-port.1+mc26.4.1"
   },
   "custom": {
     "simulated:portStatus": "native-runtime-wiring-in-progress"
